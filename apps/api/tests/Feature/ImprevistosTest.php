@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EstadoLote;
 use App\Enums\Rol;
 use App\Events\ImprevistoRegistrado;
 use App\Events\LoteActualizado;
@@ -280,6 +281,95 @@ it('avisa con LoteActualizado al registrar y al resolver, para que el semáforo 
 
     Event::assertDispatchedTimes(LoteActualizado::class, 2);
     Event::assertDispatched(LoteActualizado::class, fn (LoteActualizado $evento) => $evento->lote->is($lote));
+});
+
+it('rechaza imprevistos en lotes terminados o cancelados', function (EstadoLote $estado) {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+    $lote->forceFill(['estado' => $estado])->save();
+
+    postJson(rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')), cuerpoDeImprevisto())
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['lote'])
+        ->assertJsonPath('errors.lote.0', "El lote está {$estado->value}: ya no admite imprevistos.");
+
+    getJson("/api/lotes/{$lote->codigo}/imprevistos")->assertJsonCount(0);
+})->with([EstadoLote::Terminado, EstadoLote::Cancelado]);
+
+it('sigue aceptando imprevistos en un lote por confirmar', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+    $lote->forceFill(['estado' => EstadoLote::PorConfirmar])->save();
+
+    postJson(rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')), cuerpoDeImprevisto())
+        ->assertCreated();
+});
+
+it('el estado del lote se informa antes que la fecha', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+    $lote->forceFill(['estado' => EstadoLote::Cancelado])->save();
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')),
+        cuerpoDeImprevisto(['ocurrido_en' => '2026-11-02 05:00']),
+    )
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['lote'])
+        ->assertJsonMissingValidationErrors(['ocurrido_en']);
+});
+
+it('rechaza un ocurrido_en anterior a la entrada de la parada', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')),
+        cuerpoDeImprevisto(['ocurrido_en' => '2026-11-02 05:59']),
+    )
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['ocurrido_en'])
+        ->assertJsonPath('errors.ocurrido_en.0', 'El imprevisto no puede ser antes de la entrada a esa área.');
+
+    getJson("/api/lotes/{$lote->codigo}/imprevistos")->assertJsonCount(0);
+});
+
+it('acepta un ocurrido_en igual a la entrada de la parada', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')),
+        cuerpoDeImprevisto(['ocurrido_en' => '2026-11-02 06:00']),
+    )->assertCreated();
+});
+
+it('compara el ocurrido_en con la entrada de cada parada', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+    paradaParaImprevistos($lote, 'FUS')->forceFill(['entrada_ocurrido_en' => '2026-11-02 07:00'])->save();
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')),
+        cuerpoDeImprevisto(['ocurrido_en' => '2026-11-02 06:30']),
+    )
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['ocurrido_en']);
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'MOL')),
+        cuerpoDeImprevisto(['ocurrido_en' => '2026-11-02 06:30']),
+    )->assertCreated();
+});
+
+it('sin ocurrido_en no aplica la regla de fecha', function () {
+    entrarParaImprevistos(Rol::Administrador);
+    $lote = loteParaImprevistos();
+
+    postJson(
+        rutaDeImprevistos($lote, paradaParaImprevistos($lote, 'FUS')),
+        collect(cuerpoDeImprevisto())->except('ocurrido_en')->all(),
+    )->assertCreated();
 });
 
 it('no llega a Mongo real en los tests', function () {
