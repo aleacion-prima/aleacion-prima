@@ -6,6 +6,7 @@ use App\Bitacora\EscritorBitacora;
 use App\Bitacora\EscritorBitacoraMongo;
 use App\Bitacora\LectorBitacora;
 use App\Bitacora\LectorBitacoraMongo;
+use App\Events\ImprevistoRegistrado;
 use App\Events\LoteActualizado;
 use App\Events\StockMinimoAlcanzado;
 use App\Imprevistos\AlmacenImprevistos;
@@ -14,6 +15,7 @@ use App\Listeners\AuditarCierreSesion;
 use App\Listeners\AuditarInicioSesion;
 use App\Listeners\AuditarIntentoFallido;
 use App\Listeners\DifundirModulos;
+use App\Listeners\NotificarImprevisto;
 use App\Listeners\NotificarLotePorConfirmar;
 use App\Listeners\NotificarStockMinimo;
 use App\Models\User;
@@ -47,10 +49,10 @@ class AppServiceProvider extends ServiceProvider
     {
         JsonResource::withoutWrapping();
 
-        // Notificaciones en tiempo real a los administradores. El imprevisto
-        // (ImprevistoRegistrado) lo dispara T-43 cuando exista su evento.
+        // Notificaciones en tiempo real a los administradores.
         Event::listen(StockMinimoAlcanzado::class, NotificarStockMinimo::class);
         Event::listen(LoteActualizado::class, NotificarLotePorConfirmar::class);
+        Event::listen(ImprevistoRegistrado::class, NotificarImprevisto::class);
 
         // Auditoría de accesos: Auth::login dispara Login y logout dispara Logout;
         // Failed se despacha desde LoginRequest porque Auth::validate no lo emite.
