@@ -46,6 +46,10 @@ Qué se prueba en Aleación Prima, con qué herramienta, quién lo hace y cuánd
 | Rendimiento            | RNF-10 del sitio público                                                                                        | Lighthouse (móvil)                                 | nota en [requerimientos.md](../requerimientos.md)                                                                    |                                     |
 | Aceptación             | Que la tarea cumple los criterios de su issue                                                                   | Revisión manual del PR                             | el PR en GitHub                                                                                                      |                                     |
 
+### Cobertura
+
+El job API del CI corre Pest con `pcov` y falla si la cobertura de `apps/api/app` baja de 90 %. El resumen sale en la página del run de GitHub Actions y el reporte HTML queda como artefacto `cobertura-api` durante 30 días. Al 5 de diciembre de 2026 la cobertura es de 96.7 %. Las únicas clases en 0 % son las que escriben y leen en MongoDB (`EscritorBitacoraMongo`, `LectorBitacoraMongo` y `AlmacenImprevistosMongo`), porque las pruebas no se conectan a Mongo y usan sus versiones falsas.
+
 ### Reglas de las pruebas
 
 - Las pruebas de Pest nunca tocan una base real. Corren sobre SQLite en memoria y `phpunit.xml` fuerza una `MONGODB_URI` inválida, así que si una prueba intenta usar MongoDB falla en vez de escribir en Atlas. La bitácora se prueba con `Bitacora::fake()`.
@@ -65,7 +69,7 @@ Qué se prueba en Aleación Prima, con qué herramienta, quién lo hace y cuánd
 
 ### De un cambio (para hacer merge)
 
-1. El CI pasa completo: Frontend (lint, tipos, formato, Vitest), API (Pint, Larastan, Pest) y E2E.
+1. El CI pasa completo: Frontend (lint, tipos, formato, Vitest), API (Pint, Larastan, Pest con cobertura de al menos 90 %) y E2E.
 2. Tiene al menos una aprobación de otra persona del equipo.
 3. El PR incluye o actualiza las pruebas de lo que cambió (checklist de la plantilla).
 4. Si corrige un bug, enlaza su issue y trae la prueba que lo reproduce.
