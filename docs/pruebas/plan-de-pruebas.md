@@ -4,11 +4,11 @@ Qué se prueba en Aleación Prima, con qué herramienta, quién lo hace y cuánd
 
 ## 1. Objetivos
 
-1. Verificar que cada requerimiento funcional implementado ([requerimientos.md](../requerimientos.md)) se comporta como dice su criterio de aceptación.
-2. Impedir que un cambio rompa algo que ya funcionaba: toda la suite corre en cada Pull Request y bloquea el merge si falla.
-3. Comprobar las reglas que no se ven en pantalla: permisos por rol, alcance del token móvil, transacciones, precisión de costos y que el sitio público nunca exponga precios.
-4. Validar los flujos completos que usa una persona real (iniciar sesión, crear y recorrer un lote, publicar un producto) en el navegador, contra la API y las bases de datos.
-5. Dejar evidencia de cada ejecución (runs de GitHub Actions, reportes) y de cada defecto (issue de tipo Bug con su PR de corrección).
+1. Revisar que cada requerimiento implementado de [requerimientos.md](../requerimientos.md) funcione como dice su criterio de aceptación.
+2. Evitar que un cambio rompa algo que ya funcionaba. Todas las pruebas corren en cada Pull Request y si alguna falla no se puede hacer merge.
+3. Probar las reglas que no se ven en pantalla, como los permisos por rol, el token de solo lectura de la app, las transacciones, los costos y que el sitio público nunca muestre precios.
+4. Probar en el navegador los flujos que usa una persona (iniciar sesión, crear y avanzar un lote, publicar un producto) con la API y las bases de datos de verdad.
+5. Guardar evidencia de cada ejecución en GitHub Actions y de cada defecto como issue de tipo Bug con el PR que lo corrige.
 
 ## 2. Alcance
 
@@ -35,23 +35,23 @@ Qué se prueba en Aleación Prima, con qué herramienta, quién lo hace y cuánd
 
 ## 3. Tipos de pruebas
 
-| Tipo                   | Qué cubre                                                                                                       | Herramienta                                        | Dónde viven                                                                                                          | Cuántas hoy                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Unitarias (backend)    | Enums, cálculo de costo, validador de recorrido, semáforo                                                       | Pest                                               | `apps/api/tests/Unit`, parte de `tests/Feature`                                                                      | 386 en total con las de integración |
-| Integración (API + BD) | Cada endpoint con su Form Request, rol, transacción y respuesta, contra SQLite en memoria con `RefreshDatabase` | Pest + `Pest\Laravel`                              | `apps/api/tests/Feature`                                                                                             | (incluidas arriba)                  |
-| Unitarias (frontend)   | Componentes, composables, stores y el cliente HTTP del panel y la app móvil                                     | Vitest + Vue Test Utils                            | `*.spec.ts` junto a cada componente en `apps/panel/src`                                                              | 147                                 |
-| Extremo a extremo      | Flujos completos en el navegador: panel → API → PostgreSQL → sitio público                                      | Playwright (Chromium)                              | `e2e/tests/panel`, `e2e/tests/web`                                                                                   | 4                                   |
-| Seguridad              | Autenticación, roles, alcance del token, CSRF, inyección, XSS, que no salgan precios en público                 | Pest + revisión documentada                        | `ControlAccesoTest`, `SesionMovilTest`, `CatalogoPublicoTest` y [pruebas-de-seguridad.md](./pruebas-de-seguridad.md) |                                     |
-| Análisis estático      | Tipos y errores sin ejecutar el código                                                                          | Larastan nivel 5, `vue-tsc`, `astro check`, ESLint | todo el repo                                                                                                         |                                     |
-| Rendimiento            | RNF-10 del sitio público                                                                                        | Lighthouse (móvil)                                 | nota en [requerimientos.md](../requerimientos.md)                                                                    |                                     |
-| Aceptación             | Que la tarea cumple los criterios de su issue                                                                   | Revisión manual del PR                             | el PR en GitHub                                                                                                      |                                     |
+| Tipo                   | Qué cubre                                                                                                       | Herramienta                                        | Dónde viven                                                                                                          | Cuántas hoy                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Unitarias (backend)    | Enums, cálculo de costo, validador de recorrido, semáforo                                                       | Pest                                               | `apps/api/tests/Unit`, parte de `tests/Feature`                                                                      | 386 (unitarias e integración) |
+| Integración (API + BD) | Cada endpoint con su Form Request, rol, transacción y respuesta, contra SQLite en memoria con `RefreshDatabase` | Pest + `Pest\Laravel`                              | `apps/api/tests/Feature`                                                                                             | en el conteo de arriba        |
+| Unitarias (frontend)   | Componentes, composables, stores y el cliente HTTP del panel y la app móvil                                     | Vitest + Vue Test Utils                            | `*.spec.ts` junto a cada componente en `apps/panel/src`                                                              | 147                           |
+| Extremo a extremo      | Flujos completos en el navegador, del panel a la API, la base de datos y el sitio público                       | Playwright (Chromium)                              | `e2e/tests/panel`, `e2e/tests/web`                                                                                   | 4                             |
+| Seguridad              | Autenticación, roles, alcance del token, CSRF, inyección, XSS, que no salgan precios en público                 | Pest + revisión documentada                        | `ControlAccesoTest`, `SesionMovilTest`, `CatalogoPublicoTest` y [pruebas-de-seguridad.md](./pruebas-de-seguridad.md) |                               |
+| Análisis estático      | Tipos y errores sin ejecutar el código                                                                          | Larastan nivel 5, `vue-tsc`, `astro check`, ESLint | todo el repo                                                                                                         |                               |
+| Rendimiento            | RNF-10 del sitio público                                                                                        | Lighthouse (móvil)                                 | nota en [requerimientos.md](../requerimientos.md)                                                                    |                               |
+| Aceptación             | Que la tarea cumple los criterios de su issue                                                                   | Revisión manual del PR                             | el PR en GitHub                                                                                                      |                               |
 
 ### Reglas de las pruebas
 
-- **Los tests nunca tocan una base real.** Pest corre sobre SQLite en memoria y con una `MONGODB_URI` inválida forzada en `phpunit.xml`. Si un test intenta usar MongoDB, falla en vez de escribir en Atlas. La bitácora se prueba con `Bitacora::fake()`.
-- **El E2E sí usa bases reales, pero desechables.** En el CI levanta PostgreSQL 18 y MongoDB 7 como contenedores del job, corre migraciones y seeders, y se borran al terminar.
-- **Datos ficticios.** Los usuarios, productos y lotes de prueba salen de las factories y los seeders, nunca de datos reales.
-- **Cada bug lleva su prueba.** Antes de corregir se abre la issue Bug, y el PR que la cierra agrega el test que reproduce el defecto.
+- Las pruebas de Pest nunca tocan una base real. Corren sobre SQLite en memoria y `phpunit.xml` fuerza una `MONGODB_URI` inválida, así que si una prueba intenta usar MongoDB falla en vez de escribir en Atlas. La bitácora se prueba con `Bitacora::fake()`.
+- El E2E sí usa PostgreSQL y MongoDB, pero son contenedores del job de GitHub Actions que se crean con migraciones y seeders y se borran al terminar.
+- Los usuarios, productos y lotes de prueba salen de las factories y los seeders. Todos son ficticios.
+- Cada bug lleva su prueba. Primero se abre la issue Bug y el PR que la cierra agrega la prueba que reproduce el error.
 
 ## 4. Entornos
 
