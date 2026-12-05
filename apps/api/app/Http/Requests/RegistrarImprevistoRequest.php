@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EstadoLote;
 use App\Enums\TipoImprevisto;
+use App\Models\Lote;
 use App\Models\LoteArea;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -26,8 +28,14 @@ class RegistrarImprevistoRequest extends CapturaParadaRequest
     }
 
     /**
-     * Un imprevisto es de un área que ya empezó: sin entrada registrada no hay dónde ligarlo.
-     * Las paradas ya terminadas sí aceptan imprevistos (se capturan con retraso).
+     * Un imprevisto se liga a un lote abierto y a un área que ya empezó:
+     *
+     * - Un lote terminado o cancelado ya no admite imprevistos (error en `lote`).
+     * - Sin entrada registrada no hay dónde ligarlo (error en `parada`).
+     * - Un `ocurrido_en` anterior a la entrada de esa parada es imposible (error en `ocurrido_en`).
+     *
+     * Las paradas ya terminadas de un lote abierto sí aceptan imprevistos (se capturan con retraso).
+     * Cada regla corta a la siguiente para no apilar mensajes sobre el mismo problema.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -35,10 +43,34 @@ class RegistrarImprevistoRequest extends CapturaParadaRequest
     {
         return [
             function (Validator $validador): void {
+                $lote = $this->route('lote');
                 $parada = $this->route('parada');
 
-                if ($parada instanceof LoteArea && $parada->entrada_ocurrido_en === null) {
+                if (! $lote instanceof Lote || ! $parada instanceof LoteArea) {
+                    return;
+                }
+
+                if (in_array($lote->estado, [EstadoLote::Terminado, EstadoLote::Cancelado], true)) {
+                    $validador->errors()->add('lote', "El lote está {$lote->estado->value}: ya no admite imprevistos.");
+
+                    return;
+                }
+
+                if ($parada->entrada_ocurrido_en === null) {
                     $validador->errors()->add('parada', 'Esa área aún no empieza: registra primero su entrada.');
+
+                    return;
+                }
+
+                // Si la hora ya falló su propia regla (no es fecha o es futura), no se vuelve a juzgar.
+                if (! $this->filled('ocurrido_en') || $validador->errors()->has('ocurrido_en')) {
+                    return;
+                }
+
+                $ocurrido = $this->ocurridoEn();
+
+                if ($ocurrido !== null && $ocurrido->lessThan($parada->entrada_ocurrido_en)) {
+                    $validador->errors()->add('ocurrido_en', 'El imprevisto no puede ser antes de la entrada a esa área.');
                 }
             },
         ];
