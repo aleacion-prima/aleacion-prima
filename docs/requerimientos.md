@@ -141,6 +141,12 @@ Se recortan en este orden si el tiempo no alcanza: chat de cotizaciones, cliente
 | RF-46 | El sitio público debe mostrar el catálogo de productos con sus especificaciones técnicas y su disponibilidad en tiempo real, sin precios.               | Invitado |
 | RF-47 | El sitio público debe ofrecer un botón de cotización que muestre los datos de contacto del personal de ventas (correo, teléfono y horario de atención). | Invitado |
 
+### Auditoría
+
+| ID    | Descripción                                                                                                                                         | Actor         |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| RF-54 | El sistema debe registrar en una bitácora general los inicios de sesión y los cambios a usuarios, catálogos y módulos, con quién y cuándo los hizo. | Administrador |
+
 ## Requerimientos no funcionales
 
 | ID     | Categoría      | Descripción                                                                                                                                                                                                                                             |
@@ -182,7 +188,7 @@ Los objetivos específicos son los siete del anteproyecto, en su numeración ori
 | 2. Insumos, retornos y costo real por lote       | RF-10 a RF-24, RF-27, RF-32, RF-33, RF-49        |
 | 3. Imprevistos ligados al lote y al área         | RF-31, RF-37, RF-38                              |
 | 4. Pedidos de clientes (recortable)              | RF-39, RF-40, RF-42                              |
-| 5. Tablero, historial y reportes                 | RF-34 a RF-36, RF-41                             |
+| 5. Tablero, historial y reportes                 | RF-34 a RF-36, RF-41, RF-54                      |
 | 6. Consulta desde la aplicación móvil            | RF-04, RF-43 a RF-45                             |
 | 7. Sitio público con catálogo                    | RF-46, RF-47, RF-52                              |
 
@@ -193,4 +199,5 @@ RF-01 a RF-03, RF-05 a RF-09 son de soporte (acceso y catálogos) y sirven a tod
 - Decidir si entra el RF-53: "El sistema debe permitir al administrador corregir las capturas de un lote por confirmar antes de confirmar su cierre" (ADR-0010; falta la validación del equipo). Si entra, va al final de "Gestión de lotes" y como caso de uso del Administrador en el diagrama de lotes.
 - RNF-14: confirmar la versión mínima de Android contra `minSdkVersion` en `apps/panel/src-capacitor/android/variables.gradle`.
 - RNF-08 a RNF-11: los umbrales (2 s, 1 s, 90 puntos, 7 respaldos) son una propuesta; ajustarlos cuando haya mediciones del primer despliegue.
+- RNF-10, medición del 24 nov 2026 con Lighthouse 12 en móvil (mediana de 5 corridas sobre el build): inicio 98, catálogo 96 y ficha de producto 98. En producción, antes de T-58, daban 65, 90 y 80. Falta repetir la medición en producción después del despliegue.
 - [autenticacion.md](./autenticacion.md): la fila del rol `ventas` no menciona la consulta de existencias (RF-13) ni el historial y costo del lote (RF-35).
