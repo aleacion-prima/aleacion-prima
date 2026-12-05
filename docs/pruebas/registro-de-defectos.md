@@ -22,26 +22,29 @@ Severidad:
 
 ## Resumen
 
-| ID   | Defecto                                                                  | Módulo         | Severidad | Encontrado              | Estado  | Seguimiento | Corrección | Prueba que lo cubre                                 |
-| ---- | ------------------------------------------------------------------------ | -------------- | --------- | ----------------------- | ------- | ----------- | ---------- | --------------------------------------------------- |
-| D-01 | El administrador podía quitarse su propio rol y quedarse sin acceso      | Usuarios       | Alta      | Revisión, 31 oct        | Cerrado | #46         | #67        | `UsuariosTest`                                      |
-| D-02 | Un ajuste de inventario no avisaba al llegar al stock mínimo             | Inventario     | Media     | Revisión, 31 oct        | Cerrado | #47         | #68        | `InventarioTest`                                    |
-| D-03 | `symfony/mime` con la vulnerabilidad CVE-2026-45070                      | API            | Media     | `composer audit`, 6 nov | Cerrado | #54         | #54        | `composer audit`                                    |
-| D-04 | El costo del lote se calculaba fuera de la transacción                   | Lotes          | Alta      | Revisión, 10 nov        | Cerrado | #88         | #112       | `CalculadorCostoLoteTest`                           |
-| D-05 | El diálogo de usuarios no mostraba los errores de validación             | Usuarios       | Media     | Revisión, 10 nov        | Cerrado | #90         | #139       | `UsuariosPage.spec.ts`                              |
-| D-06 | Iniciar sesión daba NetworkError con otra sesión abierta en el navegador | Acceso         | Alta      | Producción, 12 nov      | Cerrado | #93         | #95        | `SesionTest`                                        |
-| D-07 | La entrada de una parada aceptaba más piezas de las entregadas           | Captura        | Alta      | Local, 16 nov           | Cerrado | #106        | #111       | `CapturaParadaTest`                                 |
-| D-08 | Un dispositivo con la sesión cerrada desde otro no regresaba al login    | Acceso         | Alta      | Producción, 22 nov      | Cerrado | #142        | #143       | `sesion.spec.ts`                                    |
-| D-09 | Al limpiar el buscador del inventario desaparecía toda la tabla          | Inventario     | Media     | Producción, 23 nov      | Cerrado | #146        | #149       | Revisión manual                                     |
-| D-10 | En el celular las etapas del proceso se veían deshabilitadas             | Sitio público  | Baja      | Producción, 23 nov      | Cerrado | #147        | #149       | Revisión manual                                     |
-| D-11 | Espacio en blanco entre el llamado final y el pie del inicio             | Sitio público  | Baja      | Producción, 23 nov      | Cerrado | #148        | #149       | Revisión manual                                     |
-| D-12 | La app no mostraba el historial de paradas del lote                      | App móvil      | Alta      | Producción, 23 nov      | Cerrado | #150        | #153       | `HistorialParadas.spec.ts`, `LoteMovilPage.spec.ts` |
-| D-13 | Se podían registrar imprevistos en lotes terminados o cancelados         | Imprevistos    | Media     | Revisión, 22 nov        | Cerrado | #130        | #168       | `ImprevistosTest`                                   |
-| D-14 | La bitácora borraba el código de los productos y de los eventos de lote  | Bitácora       | Media     | Revisión del PR #157    | Cerrado | #157        | #157       | `BitacoraAuditoriaTest`                             |
-| D-15 | El aviso de imprevisto mostraba el valor interno del tipo                | Notificaciones | Baja      | Revisión del PR #158    | Cerrado | #158        | #158       | `NotificacionTest`                                  |
-| D-16 | La notificación de lote en rojo rompe la campana del panel               | Notificaciones | Alta      | Revisión del PR #167    | Abierto | #167        |            |                                                     |
+| ID   | Defecto                                                                  | Módulo          | Severidad | Encontrado                   | Estado  | Seguimiento | Corrección | Prueba que lo cubre                                 |
+| ---- | ------------------------------------------------------------------------ | --------------- | --------- | ---------------------------- | ------- | ----------- | ---------- | --------------------------------------------------- |
+| D-01 | El administrador podía quitarse su propio rol y quedarse sin acceso      | Usuarios        | Alta      | Revisión, 31 oct             | Cerrado | #46         | #67        | `UsuariosTest`                                      |
+| D-02 | Un ajuste de inventario no avisaba al llegar al stock mínimo             | Inventario      | Media     | Revisión, 31 oct             | Cerrado | #47         | #68        | `InventarioTest`                                    |
+| D-03 | `symfony/mime` con la vulnerabilidad CVE-2026-45070                      | API             | Media     | `composer audit`, 6 nov      | Cerrado | #54         | #54        | `composer audit`                                    |
+| D-04 | El costo del lote se calculaba fuera de la transacción                   | Lotes           | Alta      | Revisión, 10 nov             | Cerrado | #88         | #112       | `CalculadorCostoLoteTest`                           |
+| D-05 | El diálogo de usuarios no mostraba los errores de validación             | Usuarios        | Media     | Revisión, 10 nov             | Cerrado | #90         | #139       | `UsuariosPage.spec.ts`                              |
+| D-06 | Iniciar sesión daba NetworkError con otra sesión abierta en el navegador | Acceso          | Alta      | Producción, 12 nov           | Cerrado | #93         | #95        | `SesionTest`                                        |
+| D-07 | La entrada de una parada aceptaba más piezas de las entregadas           | Captura         | Alta      | Local, 16 nov                | Cerrado | #106        | #111       | `CapturaParadaTest`                                 |
+| D-08 | Un dispositivo con la sesión cerrada desde otro no regresaba al login    | Acceso          | Alta      | Producción, 22 nov           | Cerrado | #142        | #143       | `sesion.spec.ts`                                    |
+| D-09 | Al limpiar el buscador del inventario desaparecía toda la tabla          | Inventario      | Media     | Producción, 23 nov           | Cerrado | #146        | #149       | Revisión manual                                     |
+| D-10 | En el celular las etapas del proceso se veían deshabilitadas             | Sitio público   | Baja      | Producción, 23 nov           | Cerrado | #147        | #149       | Revisión manual                                     |
+| D-11 | Espacio en blanco entre el llamado final y el pie del inicio             | Sitio público   | Baja      | Producción, 23 nov           | Cerrado | #148        | #149       | Revisión manual                                     |
+| D-12 | La app no mostraba el historial de paradas del lote                      | App móvil       | Alta      | Producción, 23 nov           | Cerrado | #150        | #153       | `HistorialParadas.spec.ts`, `LoteMovilPage.spec.ts` |
+| D-13 | Se podían registrar imprevistos en lotes terminados o cancelados         | Imprevistos     | Media     | Revisión, 22 nov             | Cerrado | #130        | #168       | `ImprevistosTest`                                   |
+| D-14 | La bitácora borraba el código de los productos y de los eventos de lote  | Bitácora        | Media     | Revisión del PR #157         | Cerrado | #157        | #157       | `BitacoraAuditoriaTest`                             |
+| D-15 | El aviso de imprevisto mostraba el valor interno del tipo                | Notificaciones  | Baja      | Revisión del PR #158         | Cerrado | #158        | #158       | `NotificacionTest`                                  |
+| D-16 | La notificación de lote en rojo rompe la campana del panel               | Notificaciones  | Alta      | Revisión del PR #167         | Abierto | #167        |            |                                                     |
+| D-17 | Dependencias de la API y del frontend con vulnerabilidades conocidas     | API             | Alta      | `composer audit`, 5 dic      | Cerrado | #170        | #173       | `composer audit`, `pnpm audit`                      |
+| D-18 | El panel se podía cargar dentro de un iframe de otro sitio               | Infraestructura | Media     | Revisión de seguridad, 5 dic | Cerrado | #171        | #173       | Revisión en producción                              |
+| D-19 | El token de la app móvil no vencía                                       | App móvil       | Baja      | Revisión de seguridad, 5 dic | Cerrado | #172        | #173       | `SesionMovilTest`, `SesionActivaTest`               |
 
-En total hay 16 defectos, 15 cerrados y 1 abierto. Por severidad son 7 altos, 6 medios y 3 bajos, sin críticos.
+En total hay 19 defectos, 18 cerrados y 1 abierto. Por severidad son 8 altos, 7 medios y 4 bajos, sin críticos.
 
 ## Detalle
 
@@ -159,3 +162,24 @@ En total hay 16 defectos, 15 cerrados y 1 abierto. Por severidad son 7 altos, 6 
 - Esperado: se ve el aviso con su color e icono.
 - Actual: el tipo `lote_rojo` no existe en `packages/types` ni en los estilos de notificación del panel, así que el panel truena al leer su color.
 - Resolución: pendiente en el mismo PR. No llega a producción porque el PR no se puede mergear con cambios solicitados.
+
+### D-17. Dependencias con vulnerabilidades
+
+- Pasos para reproducir: correr `pnpm composer audit` y `pnpm audit --prod`.
+- Esperado: sin vulnerabilidades.
+- Actual: `laravel/framework` 13.33.0 tenía 18 avisos, 2 altos, y Symfony otros en `http-foundation`, `http-kernel`, `mailer` y `routing`. En el frontend había 26 avisos en paquetes que se usan al compilar.
+- Resolución: se subió a Laravel 13.45.0 y Symfony 8.2.0, y los paquetes del frontend dentro de su rango. Pest, Larastan, Vitest y los builds pasan igual. Quedan 2 avisos de `minimatch`, que solo usa ESLint, explicados en [pruebas-de-seguridad.md](./pruebas-de-seguridad.md) (S-02).
+
+### D-18. El panel se podía meter en un iframe
+
+- Pasos para reproducir: `curl -sI https://panel.20-80-56-138.sslip.io` y revisar las cabeceras.
+- Esperado: `X-Frame-Options` y `Content-Security-Policy` que no dejen cargar el panel en otro sitio.
+- Actual: no estaban, así que otro sitio podía poner el panel en un iframe y engañar al usuario para que diera clic (clickjacking).
+- Resolución: el Caddyfile agrega `X-Frame-Options: DENY` y `Content-Security-Policy: frame-ancestors 'none'` en el panel, el sitio y la API.
+
+### D-19. El token de la app no vencía
+
+- Pasos para reproducir: iniciar sesión en la app y revisar `expiration` en `config/sanctum.php`.
+- Esperado: el token vence y la app pide iniciar sesión otra vez.
+- Actual: `expiration` estaba en `null` y el token servía para siempre.
+- Resolución: el token vence a los 30 días. La app ya regresaba al login con cualquier 401, y la lista de sesiones deja de mostrar los tokens vencidos.

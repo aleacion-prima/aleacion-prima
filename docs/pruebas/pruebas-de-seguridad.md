@@ -6,18 +6,18 @@ El detalle de cómo funciona el acceso está en [autenticacion.md](../autenticac
 
 ## Resumen
 
-| Tema                  | Cómo se probó                      | Resultado                        |
-| --------------------- | ---------------------------------- | -------------------------------- |
-| Autenticación         | Pest y revisión en producción      | Pasó                             |
-| Autorización por rol  | Pest                               | Pasó                             |
-| Protección de rutas   | Pest, E2E y revisión en producción | Pasó                             |
-| Token de la app móvil | Pest                               | Pasó, con una observación (S-04) |
-| CSRF                  | Revisión en producción             | Pasó                             |
-| Inyección SQL y NoSQL | Revisión de código y en producción | Pasó                             |
-| XSS                   | Revisión de código                 | Pasó                             |
-| Datos sensibles       | Pest y revisión en producción      | Pasó                             |
-| Cabeceras y HTTPS     | Revisión en producción             | Pasó, con una observación (S-03) |
-| Dependencias          | `composer audit` y `pnpm audit`    | Con hallazgos (S-01 y S-02)      |
+| Tema                  | Cómo se probó                      | Resultado                             |
+| --------------------- | ---------------------------------- | ------------------------------------- |
+| Autenticación         | Pest y revisión en producción      | Pasó                                  |
+| Autorización por rol  | Pest                               | Pasó                                  |
+| Protección de rutas   | Pest, E2E y revisión en producción | Pasó                                  |
+| Token de la app móvil | Pest                               | Pasó                                  |
+| CSRF                  | Revisión en producción             | Pasó                                  |
+| Inyección SQL y NoSQL | Revisión de código y en producción | Pasó                                  |
+| XSS                   | Revisión de código                 | Pasó                                  |
+| Datos sensibles       | Pest y revisión en producción      | Pasó                                  |
+| Cabeceras y HTTPS     | Revisión en producción             | Pasó                                  |
+| Dependencias          | `composer audit` y `pnpm audit`    | Pasó, con dos avisos aceptados (S-02) |
 
 ## 1. Autenticación
 
@@ -60,6 +60,7 @@ La app recibe un token personal de Sanctum con la habilidad `lotes:read`. Ademá
 | Solo encargados y administradores activos reciben token                 | `SesionMovilTest`                     | Pasó      |
 | Con el token solo se leen lotes. Todo lo demás responde 403             | `SesionMovilTest`                     | Pasó      |
 | Con el token no llegan costos aunque sea administrador                  | `SesionMovilTest`, `SemaforoLoteTest` | Pasó      |
+| El token vence a los 30 días y la lista de sesiones ya no lo muestra    | `SesionMovilTest`, `SesionActivaTest` | Pasó      |
 | Cerrar sesión borra solo el token de ese dispositivo                    | `SesionMovilTest`                     | Pasó      |
 | Un token cerrado desde Sesiones deja de servir en la siguiente petición | `SesionActivaTest`                    | Pasó      |
 
@@ -105,25 +106,25 @@ El panel usa la cookie de sesión de Sanctum. Antes del login pide `/sanctum/csr
 
 ## 8. Cabeceras y HTTPS
 
-| Prueba                                                                             | Cómo                                               | Resultado       |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------- | --------------- |
-| Todo va por HTTPS con certificado de Let's Encrypt que Caddy renueva solo (RNF-02) | En producción, `http://` responde 308 a `https://` | Pasó            |
-| `Strict-Transport-Security: max-age=31536000; includeSubDomains`                   | En producción                                      | Pasó            |
-| `Referrer-Policy: strict-origin-when-cross-origin` y sin cabecera `Server`         | En producción                                      | Pasó            |
-| `Content-Security-Policy` y `X-Frame-Options`                                      | En producción                                      | No están (S-03) |
+| Prueba                                                                                                                        | Cómo                                               | Resultado |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------- |
+| Todo va por HTTPS con certificado de Let's Encrypt que Caddy renueva solo (RNF-02)                                            | En producción, `http://` responde 308 a `https://` | Pasó      |
+| `Strict-Transport-Security: max-age=31536000; includeSubDomains`                                                              | En producción                                      | Pasó      |
+| `Referrer-Policy: strict-origin-when-cross-origin` y sin cabecera `Server`                                                    | En producción                                      | Pasó      |
+| `X-Frame-Options: DENY` y `Content-Security-Policy: frame-ancestors 'none'`, para que ningún sitio meta el panel en un iframe | `infra/caddy/Caddyfile` (S-03)                     | Pasó      |
 
 ## 9. Dependencias
 
-| Prueba                | Resultado                                                                               |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `pnpm composer audit` | Reporta vulnerabilidades en `laravel/framework` 13.33.0 y en paquetes de Symfony (S-01) |
-| `pnpm audit --prod`   | Reporta vulnerabilidades en paquetes que se usan al compilar el panel y el sitio (S-02) |
+| Prueba                | Resultado                                                                  |
+| --------------------- | -------------------------------------------------------------------------- |
+| `pnpm composer audit` | Sin vulnerabilidades después de subir a Laravel 13.45 y Symfony 8.2 (S-01) |
+| `pnpm audit --prod`   | Quedan 2 avisos moderados de `minimatch`, que solo usa ESLint (S-02)       |
 
 ## Hallazgos
 
-| ID   | Hallazgo                                                                                                                                                                                                                                                                             | Severidad | Estado  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- |
-| S-01 | `laravel/framework` 13.33.0 tiene 18 avisos, 2 altos (negación de servicio con números de exponente enorme y con un JSON armado), y Symfony tiene avisos en `http-foundation`, `http-kernel`, `mailer` y `routing`. Se corrige actualizando a Laravel 13.44.1 o más y Symfony 8.1.12 | Alta      | Abierto |
-| S-02 | `vite`, `sharp`, `undici`, `zod`, `source-map-js` y `cross-spawn` tienen avisos. Solo corren al compilar, el navegador no los descarga, así que el riesgo en producción es bajo                                                                                                      | Baja      | Abierto |
-| S-03 | Faltan `Content-Security-Policy` y `X-Frame-Options`, así que el panel se podría cargar dentro de un iframe de otro sitio                                                                                                                                                            | Media     | Abierto |
-| S-04 | Los tokens de la app no vencen (`expiration` en `null` en `config/sanctum.php`). Se pueden cerrar desde Sesiones y se revocan al cambiar la contraseña, pero un celular perdido sigue con acceso de lectura hasta que alguien lo cierre                                              | Baja      | Abierto |
+| ID   | Hallazgo                                                                                                                                                                                                                                                                                                             | Severidad | Estado                                                |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------- |
+| S-01 | `laravel/framework` 13.33.0 tenía 18 avisos, 2 altos (negación de servicio con un número de exponente enorme y con un JSON armado), y Symfony tenía avisos en `http-foundation`, `http-kernel`, `mailer` y `routing`                                                                                                 | Alta      | Corregido en #170 con Laravel 13.45.0 y Symfony 8.2.0 |
+| S-02 | `vite`, `sharp`, `undici`, `zod`, `source-map-js`, `terser`, `astro` y `cross-spawn` tenían avisos. Se subieron dentro de su rango en #170. Quedan 2 de `minimatch` que piden una versión mayor que la que acepta ESLint. Se aceptan porque solo corre al revisar el código en local y en el CI, nunca en producción | Baja      | Aceptado                                              |
+| S-03 | Faltaban `Content-Security-Policy` y `X-Frame-Options`, así que el panel se podía cargar dentro de un iframe de otro sitio                                                                                                                                                                                           | Media     | Corregido en #171                                     |
+| S-04 | Los tokens de la app no vencían (`expiration` en `null` en `config/sanctum.php`), así que un celular perdido seguía con acceso de lectura hasta que alguien cerrara su sesión                                                                                                                                        | Baja      | Corregido en #172, ahora vencen a los 30 días         |
