@@ -43,13 +43,29 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          coverage: none
+          coverage: pcov
 
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --no-progress
       - run: cp .env.example .env && php artisan key:generate
-      - run: php artisan test
+      - name: Pruebas con cobertura
+        run: |
+          set -o pipefail
+          php artisan test --coverage --min=90 --coverage-html=cobertura | tee salida.txt
+          {
+            echo '## Cobertura de la API'
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' salida.txt | sed -n '/Tests:/,$p'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-api
+          path: apps/api/cobertura
+          retention-days: 30
 
   e2e:
     name: E2E
