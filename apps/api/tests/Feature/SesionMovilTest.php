@@ -15,6 +15,7 @@ use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\putJson;
 use function Pest\Laravel\seed;
+use function Pest\Laravel\travel;
 use function Pest\Laravel\withToken;
 
 beforeEach(function () {
@@ -147,6 +148,17 @@ it('con el token móvil se rechaza todo lo que no sea lectura de lotes', functio
     'ver sesiones' => ['GET', '/api/sesiones'],
     'cerrar sesiones' => ['DELETE', '/api/sesiones'],
 ]);
+
+it('el token de la app vence a los 30 días', function () {
+    $token = tokenMovil(usuarioMovil(Rol::Encargado));
+
+    travel(29)->days();
+    withToken($token)->getJson('/api/lotes')->assertOk();
+
+    app('auth')->forgetGuards();
+    travel(2)->days();
+    withToken($token)->getJson('/api/lotes')->assertUnauthorized();
+});
 
 it('al cerrar sesión borra el token y deja de servir', function () {
     $token = tokenMovil(usuarioMovil(Rol::Encargado));
