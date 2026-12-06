@@ -39,12 +39,12 @@ Severidad:
 | D-13 | Se podían registrar imprevistos en lotes terminados o cancelados         | Imprevistos     | Media     | Revisión, 22 nov             | Cerrado | #130        | #168       | `ImprevistosTest`                                   |
 | D-14 | La bitácora borraba el código de los productos y de los eventos de lote  | Bitácora        | Media     | Revisión del PR #157         | Cerrado | #157        | #157       | `BitacoraAuditoriaTest`                             |
 | D-15 | El aviso de imprevisto mostraba el valor interno del tipo                | Notificaciones  | Baja      | Revisión del PR #158         | Cerrado | #158        | #158       | `NotificacionTest`                                  |
-| D-16 | La notificación de lote en rojo rompe la campana del panel               | Notificaciones  | Alta      | Revisión del PR #167         | Abierto | #167        |            |                                                     |
+| D-16 | La notificación de lote en rojo rompía la campana del panel              | Notificaciones  | Alta      | Revisión del PR #167         | Cerrado | #167        | #167       | Revisión del PR                                     |
 | D-17 | Dependencias de la API y del frontend con vulnerabilidades conocidas     | API             | Alta      | `composer audit`, 5 dic      | Cerrado | #170        | #173       | `composer audit`, `pnpm audit`                      |
 | D-18 | El panel se podía cargar dentro de un iframe de otro sitio               | Infraestructura | Media     | Revisión de seguridad, 5 dic | Cerrado | #171        | #173       | Revisión en producción                              |
 | D-19 | El token de la app móvil no vencía                                       | App móvil       | Baja      | Revisión de seguridad, 5 dic | Cerrado | #172        | #173       | `SesionMovilTest`, `SesionActivaTest`               |
 
-En total hay 19 defectos, 18 cerrados y 1 abierto. Por severidad son 8 altos, 7 medios y 4 bajos, sin críticos.
+Los 19 defectos están cerrados. Por severidad son 8 altos, 7 medios y 4 bajos, sin críticos.
 
 ## Detalle
 
@@ -155,13 +155,13 @@ En total hay 19 defectos, 18 cerrados y 1 abierto. Por severidad son 8 altos, 7 
 - Actual: mostraba `falla_maquina`.
 - Resolución: el mensaje usa la etiqueta del tipo.
 
-### D-16. La notificación de lote en rojo rompe la campana
+### D-16. La notificación de lote en rojo rompía la campana
 
-- Encontrado al revisar el PR #167, todavía sin merge.
+- Encontrado al revisar el PR #167, antes del merge.
 - Pasos para reproducir: con ese PR, hacer que un lote pase a rojo y abrir la campana o la página de notificaciones.
 - Esperado: se ve el aviso con su color e icono.
-- Actual: el tipo `lote_rojo` no existe en `packages/types` ni en los estilos de notificación del panel, así que el panel truena al leer su color.
-- Resolución: pendiente en el mismo PR. No llega a producción porque el PR no se puede mergear con cambios solicitados.
+- Actual: el tipo `lote_rojo` no existía en `packages/types` ni en los estilos de notificación del panel, así que el panel tronaba al leer su color.
+- Resolución: se agregó el tipo en los dos lugares dentro del mismo PR, que ya no llegó a producción con el error. Después se agregó "Lotes en rojo" al filtro de la página de notificaciones en #176.
 
 ### D-17. Dependencias con vulnerabilidades
 
