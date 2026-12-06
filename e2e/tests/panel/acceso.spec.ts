@@ -44,6 +44,7 @@ test('pedir el enlace de recuperación responde igual exista o no el correo', as
 
   for (const correo of [ENCARGADO.correo, 'nadie@aleacionprima.test']) {
     await page.goto('/#/olvide-contrasena');
+    await page.reload();
     await campo(page, 'Correo electrónico').fill(correo);
     await page.getByRole('button', { name: 'Enviar enlace' }).click();
 
@@ -72,12 +73,14 @@ test('recupera la contraseña con la pregunta secreta y entra con la nueva', asy
     }),
   ).toBe(201);
   await context.clearCookies();
+  await page.reload();
 
   await entrar(page, correo, 'Inicial123');
   expect(
     await pedirApi(page, 'PUT', '/api/perfil/pregunta-secreta', { pregunta, respuesta: 'Torreón' }),
   ).toBe(200);
   await context.clearCookies();
+  await page.reload();
 
   await page.goto('/#/recuperar-pregunta');
   await campo(page, 'Correo electrónico').fill(correo);
