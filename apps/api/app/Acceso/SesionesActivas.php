@@ -48,7 +48,9 @@ class SesionesActivas
 
         // Ningún Bearer llega a estas rutas (van bajo `ability:panel`), así que un
         // token de la app nunca es "la sesión actual".
-        $tokens = $usuario->tokens
+        $tokens = $usuario->tokens()
+            ->where('created_at', '>=', now()->subMinutes((int) config('sanctum.expiration')))
+            ->get()
             ->map(fn (PersonalAccessToken $token): array => [
                 'id' => "app:{$token->id}",
                 'tipo' => 'app',
