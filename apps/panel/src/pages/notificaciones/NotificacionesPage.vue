@@ -28,6 +28,7 @@ const FILTROS_TIPO: { value: FiltroTipo; etiqueta: string }[] = [
   { value: 'imprevisto', etiqueta: 'Imprevistos' },
   { value: 'stock_minimo', etiqueta: 'Stock mínimo' },
   { value: 'lote_por_confirmar', etiqueta: 'Lotes por confirmar' },
+  { value: 'lote_rojo', etiqueta: 'Lotes en rojo' },
 ];
 
 type FiltroLectura = 'todas' | 'leidas' | 'no_leidas';

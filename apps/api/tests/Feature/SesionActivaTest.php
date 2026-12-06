@@ -14,6 +14,7 @@ use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
+use function Pest\Laravel\travel;
 use function Pest\Laravel\withToken;
 
 /**
@@ -50,6 +51,19 @@ it('lista las sesiones del panel y los tokens de la app', function () {
     $tipos = collect($respuesta->json())->countBy('tipo');
     expect($tipos['panel'])->toBe(2);
     expect($tipos['app'])->toBe(1);
+});
+
+it('no lista los tokens de la app que ya vencieron', function () {
+    $usuario = User::factory()->create();
+    $usuario->createToken('movil', ['lotes:read']);
+    travel(31)->days();
+    $usuario->createToken('movil', ['lotes:read']);
+
+    Sanctum::actingAs($usuario, ['*']);
+
+    $respuesta = getJson('/api/sesiones')->assertOk();
+
+    expect(collect($respuesta->json())->where('tipo', 'app'))->toHaveCount(1);
 });
 
 it('cierra una sesión del panel', function () {
