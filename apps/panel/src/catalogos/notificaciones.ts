@@ -9,6 +9,7 @@ export const ESTILOS_NOTIFICACION: Record<Notificacion['tipo'], EstiloNotificaci
   imprevisto: { etiqueta: 'Imprevisto', color: 'negative' },
   stock_minimo: { etiqueta: 'Stock mínimo', color: 'info' },
   lote_por_confirmar: { etiqueta: 'Por confirmar', color: 'warning' },
+  lote_rojo: { etiqueta: 'Lote en rojo', color: 'negative' },
 };
 
 const formatoDia = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
