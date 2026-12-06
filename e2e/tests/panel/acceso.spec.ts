@@ -74,6 +74,7 @@ test('recupera la contraseña con la pregunta secreta y entra con la nueva', asy
   ).toBe(201);
   await context.clearCookies();
   await page.reload();
+  await expect(page).toHaveURL(/#\/login/);
 
   await entrar(page, correo, 'Inicial123');
   expect(
@@ -81,8 +82,10 @@ test('recupera la contraseña con la pregunta secreta y entra con la nueva', asy
   ).toBe(200);
   await context.clearCookies();
   await page.reload();
+  await expect(page).toHaveURL(/#\/login/);
 
   await page.goto('/#/recuperar-pregunta');
+  await expect(page.getByText('Recuperar con pregunta de seguridad')).toBeVisible();
   await campo(page, 'Correo electrónico').fill(correo);
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByText(pregunta)).toBeVisible();
