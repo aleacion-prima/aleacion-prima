@@ -56,7 +56,7 @@ const notificaciones: SeccionMenu = {
 export const MENU_POR_ROL: Record<Rol, SeccionMenu[]> = {
   administrador: [principal, inventario, catalogos, notificaciones, ventas],
   ventas: [
-    principal,
+    { elementos: [{ etiqueta: 'Lotes', ruta: '/lotes', icono: 'precision_manufacturing' }] },
     inventario,
     {
       titulo: 'Catálogos',
