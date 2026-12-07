@@ -80,6 +80,7 @@ const {
             type="date"
             outlined
             dense
+            hide-bottom-space
             :min="filtros.desde || undefined"
             :error="rangoInvalido"
             error-message="No puede ser anterior a la fecha inicial"
