@@ -73,6 +73,11 @@ const rutasPanel: RouteRecordRaw[] = [
         component: () => import('@/pages/insumos/InsumosPage.vue'),
         meta: { roles: ['administrador'] },
       },
+      {
+        path: 'auditoria',
+        component: () => import('@/pages/auditoria/AuditoriaPage.vue'),
+        meta: { roles: ['administrador'] },
+      },
       ...(import.meta.env.DEV
         ? [{ path: 'muestrario', component: () => import('@/pages/sistema/MuestrarioPage.vue') }]
         : []),

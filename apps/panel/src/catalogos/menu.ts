@@ -50,7 +50,10 @@ const ventas: SeccionMenu = {
 };
 
 const notificaciones: SeccionMenu = {
-  elementos: [{ etiqueta: 'Notificaciones', ruta: '/notificaciones', icono: 'notifications' }],
+  elementos: [
+    { etiqueta: 'Notificaciones', ruta: '/notificaciones', icono: 'notifications' },
+    { etiqueta: 'Auditoría', ruta: '/auditoria', icono: 'history' },
+  ],
 };
 
 export const MENU_POR_ROL: Record<Rol, SeccionMenu[]> = {
