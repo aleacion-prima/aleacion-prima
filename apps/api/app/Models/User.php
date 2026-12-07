@@ -4,6 +4,8 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Rol;
+use App\Events\UsuarioActualizado;
+use App\Events\UsuarioCreado;
 use App\Observers\UserObserver;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -31,6 +33,14 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
+
+    /**
+     * Los eventos del modelo que serán mapeados a eventos personalizados.
+     */
+    protected $dispatchesEvents = [
+        'created' => UsuarioCreado::class,
+        'updated' => UsuarioActualizado::class,
+    ];
 
     /**
      * @return BelongsToMany<Area, $this>

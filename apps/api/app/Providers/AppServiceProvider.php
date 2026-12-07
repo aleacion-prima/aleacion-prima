@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Bitacora\Bitacora;
 use App\Bitacora\EscritorBitacora;
 use App\Bitacora\EscritorBitacoraMongo;
 use App\Bitacora\LectorBitacora;
@@ -25,6 +26,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Event;
@@ -157,6 +159,10 @@ class AppServiceProvider extends ServiceProvider
         // Al cambiar una bandera, difundir el estado de los módulos por Reverb.
         Event::listen(FeatureUpdated::class, DifundirModulos::class);
         Event::listen(FeatureUpdatedForAllScopes::class, DifundirModulos::class);
+
+        // Un rollback descarta los eventos de auditoría que esperaban el commit: sin
+        // esto, un pendiente huérfano se fundiría con el siguiente evento de la entidad.
+        Event::listen(TransactionRolledBack::class, fn () => Bitacora::descartarPendientes());
     }
 
     public array $bindings = [

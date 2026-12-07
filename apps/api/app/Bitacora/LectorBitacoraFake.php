@@ -69,6 +69,10 @@ class LectorBitacoraFake implements LectorBitacora
      */
     private function cumple(EventoBitacora $evento, array $filtros): bool
     {
+        if ($evento->accion === null) {
+            return false;
+        }
+
         if (isset($filtros['accion']) && $evento->accion !== $filtros['accion']) {
             return false;
         }

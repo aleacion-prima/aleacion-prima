@@ -21,7 +21,7 @@ class LectorBitacoraMongo implements LectorBitacora
 
     public function auditoria(array $filtros, int $porPagina = 20): LengthAwarePaginator
     {
-        $consulta = EventoBitacora::query();
+        $consulta = EventoBitacora::query()->whereNotNull('accion');
 
         if (isset($filtros['accion'])) {
             $consulta->where('accion', $filtros['accion']);

@@ -7,7 +7,6 @@ use App\Enums\AccionBitacora;
 use App\Enums\EntidadBitacora;
 use App\Enums\ResultadoBitacora;
 use App\Enums\Rol;
-use App\Events\UsuarioActualizado;
 use App\Http\Requests\GuardarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\User;
@@ -45,9 +44,9 @@ class UsuarioController extends Controller
             $usuario = User::query()->create($this->atributos($datos));
             $usuario->syncRoles($datos['rol']);
             $usuario->areas()->sync($areas);
-            $this->auditarAccesos($usuario, ['rol' => [], 'areas' => []], ['rol' => [$datos['rol']], 'areas' => $areas]);
+            $this->auditarAccesos($usuario, null);
 
-            return (new UsuarioResource($usuario->load('areas')))
+            return (new UsuarioResource($usuario->load('areas', 'roles')))
                 ->response()
                 ->setStatusCode(Response::HTTP_CREATED);
         });
@@ -79,19 +78,15 @@ class UsuarioController extends Controller
         );
 
         return DB::transaction(function () use ($datos, $usuario): JsonResponse {
-            $antes = [
-                'rol' => $usuario->getRoleNames()->values()->all(),
-                'areas' => $usuario->areas()->pluck('areas.id')->map(fn ($id) => (int) $id)->all(),
-            ];
+            $antes = $this->instantaneaAccesos($usuario);
 
             $usuario->update($this->atributos($datos, false));
             $usuario->syncRoles($datos['rol']);
             $areas = $this->idsDeAreas($datos);
             $usuario->areas()->sync($areas);
-            $this->auditarAccesos($usuario, $antes, ['rol' => [$datos['rol']], 'areas' => $areas]);
-            UsuarioActualizado::dispatch($usuario->id);
+            $this->auditarAccesos($usuario, $antes);
 
-            return (new UsuarioResource($usuario->load('areas')))->response();
+            return (new UsuarioResource($usuario->load('areas', 'roles')))->response();
         });
     }
 
@@ -119,7 +114,6 @@ class UsuarioController extends Controller
                 'email' => "baja.{$usuario->id}@".self::DOMINIO_BAJA,
             ])->save();
             $usuario->tokens()->delete();
-            UsuarioActualizado::dispatch($usuario->id);
         });
 
         return response()->noContent();
@@ -164,16 +158,52 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Roles y áreas no son atributos del modelo: los observers no los ven, así
-     * que se auditorizan aquí, donde se sincronizan.
+     * Rol y nombres de las áreas, leídos de la base (no de relaciones ya
+     * cargadas, que quedan desactualizadas tras sincronizar).
      *
-     * @param  array{rol: list<string>, areas: list<int>}  $antes
-     * @param  array{rol: list<string>, areas: list<int>}  $despues
+     * @return array{rol: string|null, areas: list<string>}
      */
-    private function auditarAccesos(User $usuario, array $antes, array $despues): void
+    private function instantaneaAccesos(User $usuario): array
     {
-        if ($antes === $despues) {
+        $rol = $usuario->roles()->value('name');
+
+        return [
+            'rol' => is_string($rol) ? $rol : null,
+            'areas' => $usuario->areas()
+                ->orderBy('areas.nombre')
+                ->pluck('areas.nombre')
+                ->map(fn (mixed $nombre): string => (string) $nombre)
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Roles y áreas no son atributos del modelo: los observers no los ven, así
+     * que se auditorizan aquí, donde se sincronizan. Con `$antes` en null (usuario
+     *  recién creado) se registra solo el estado de después.
+     *
+     * @param  array{rol: string|null, areas: list<string>}|null  $antes
+     */
+    private function auditarAccesos(User $usuario, ?array $antes): void
+    {
+        $despues = $this->instantaneaAccesos($usuario);
+
+        $sinCambios = $antes === null
+            ? $despues['rol'] === null && $despues['areas'] === []
+            : $antes === $despues && ! $usuario->wasChanged();
+
+        if ($sinCambios) {
             return;
+        }
+
+        $estado = ['activo' => (bool) User::query()->whereKey($usuario->getKey())->value('activo')];
+        $actor = auth()->user()->name ?? 'Sistema';
+
+        $datos = ['despues' => $despues + $estado];
+
+        if ($antes !== null) {
+            $datos['antes'] = $antes + $estado;
         }
 
         Bitacora::auditar(
@@ -181,8 +211,10 @@ class UsuarioController extends Controller
             ResultadoBitacora::Exito,
             EntidadBitacora::Usuario,
             $usuario->id,
-            auth()->user()?->name.' actualizó el rol o las áreas de '.$usuario->name,
-            ['antes' => $antes, 'despues' => $despues],
+            $antes === null
+                ? "{$actor} asignó rol y áreas a {$usuario->name}"
+                : "{$actor} actualizó el rol y las áreas de {$usuario->name}",
+            $datos,
         );
     }
 }
