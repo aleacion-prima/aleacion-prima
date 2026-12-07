@@ -73,7 +73,7 @@ La app no puede usar la cookie (origen `https://localhost` de Capacitor, fuera d
 $token = $request->user()->createToken('movil', ['lotes:read'])->plainTextToken;
 ```
 
-El token se guarda en el dispositivo y se manda en cada petición como `Authorization: Bearer <token>`. El backend valida el rol **y** la ability:
+El token se guarda en el dispositivo y se manda en cada petición como `Authorization: Bearer <token>`. Vence a los 30 días (`expiration` en `config/sanctum.php`), y cuando la API responde 401 la app regresa al login. El backend valida el rol **y** la ability:
 
 ```php
 Route::get('/lotes/{codigo}', ...)

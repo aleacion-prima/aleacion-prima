@@ -312,7 +312,7 @@ export interface SesionActiva {
 
 export interface Notificacion {
   id: string;
-  tipo: 'stock_minimo' | 'lote_por_confirmar' | 'imprevisto';
+  tipo: 'stock_minimo' | 'lote_por_confirmar' | 'imprevisto' | 'lote_rojo';
   mensaje: string;
   codigo: string | null;
   leida: boolean;

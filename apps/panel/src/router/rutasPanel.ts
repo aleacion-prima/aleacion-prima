@@ -10,7 +10,12 @@ const rutasPanel: RouteRecordRaw[] = [
       {
         path: '',
         component: () => import('@/pages/tablero/TableroPage.vue'),
-        beforeEnter: () => (useSesionStore().usuario?.rol === 'encargado' ? '/mi-area' : true),
+        beforeEnter: () => {
+          const rol = useSesionStore().usuario?.rol;
+          if (rol === 'encargado') return '/mi-area';
+          if (rol === 'ventas') return '/lotes';
+          return true;
+        },
       },
       {
         path: 'mi-area',

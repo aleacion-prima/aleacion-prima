@@ -18,6 +18,7 @@ use App\Listeners\AuditarIntentoFallido;
 use App\Listeners\DifundirModulos;
 use App\Listeners\NotificarImprevisto;
 use App\Listeners\NotificarLotePorConfirmar;
+use App\Listeners\NotificarLoteRojo;
 use App\Listeners\NotificarStockMinimo;
 use App\Models\User;
 use App\Support\Modulos;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         // Notificaciones en tiempo real a los administradores.
         Event::listen(StockMinimoAlcanzado::class, NotificarStockMinimo::class);
         Event::listen(LoteActualizado::class, NotificarLotePorConfirmar::class);
+        Event::listen(LoteActualizado::class, NotificarLoteRojo::class);
         Event::listen(ImprevistoRegistrado::class, NotificarImprevisto::class);
 
         // Auditoría de accesos: Auth::login dispara Login y logout dispara Logout;
