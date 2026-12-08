@@ -44,8 +44,10 @@ Severidad:
 | D-18 | El panel se podía cargar dentro de un iframe de otro sitio               | Infraestructura | Media     | Revisión de seguridad, 5 dic       | Cerrado | #171        | #173       | Revisión en producción                              |
 | D-19 | El token de la app móvil no vencía                                       | App móvil       | Baja      | Revisión de seguridad, 5 dic       | Cerrado | #172        | #173       | `SesionMovilTest`, `SesionActivaTest`               |
 | D-20 | Ventas entraba a un tablero que no podía cargar                          | Panel           | Media     | Revisión al armar el manual, 5 dic | Cerrado | #178        | #179       | `menu.spec.ts`                                      |
+| D-21 | Después de un despliegue el panel no cargaba sus pantallas               | Panel           | Alta      | Producción, 7 dic                  | Cerrado | #184        | #186       | `despliegue.spec.ts`                                |
+| D-22 | La ficha del producto baja de 90 en Lighthouse en producción             | Sitio público   | Media     | CP-42, 8 dic                       | Abierto | #185        |            | CP-42                                               |
 
-Los 20 defectos están cerrados. Por severidad son 8 altos, 8 medios y 4 bajos, sin críticos.
+Hay 22 defectos, 21 cerrados y 1 abierto (D-22, de rendimiento). Por severidad son 9 altos, 9 medios y 4 bajos, sin críticos.
 
 ## Detalle
 
@@ -192,3 +194,17 @@ Los 20 defectos están cerrados. Por severidad son 8 altos, 8 medios y 4 bajos, 
 - Esperado: entra a una pantalla que puede usar y el menú solo muestra lo que tiene permitido.
 - Actual: entraba al Tablero y salía "No se pudo cargar el tablero", porque la API del tablero es solo del administrador. El menú de ventas también mostraba Tablero.
 - Resolución: ventas entra directo a Lotes y su menú ya no incluye Tablero.
+
+### D-21. Después de un despliegue el panel no cargaba sus pantallas
+
+- Pasos para reproducir: abrir el panel, hacer un despliegue y volver a iniciar sesión sin recargar.
+- Esperado: el panel carga la versión nueva.
+- Actual: salía "error loading dynamically imported module" con un archivo de `/assets` del despliegue anterior. El `index.html` no traía `Cache-Control`, así que el navegador usaba el viejo, y un archivo de `/assets` que ya no existía respondía con el `index.html` y código 200.
+- Resolución: Caddy manda `no-cache` en el HTML del panel y del sitio y responde 404 a los archivos de `/assets` que no existen. Si aun así una pantalla no carga, el panel recarga solo una vez.
+
+### D-22. La ficha del producto baja de 90 en Lighthouse en producción
+
+- Pasos para reproducir: correr Lighthouse en modo móvil sobre `/producto/?id=2` en producción.
+- Esperado: 90 o más (RNF-10).
+- Actual: entre 59 y 85. El HTML, el CSS y el JavaScript llegan en menos de un segundo, igual que en el inicio, pero la ficha no muestra nada hasta que responde la API, que tarda entre 0.7 y 1.3 s porque cada consulta va del servidor en Iowa a Neon en Ohio, y más cuando la base está dormida. En local la ficha da 98.
+- Resolución: abierto. Se acepta para la entrega porque no impide usar el sitio. La corrección sería mostrar el marco de la ficha antes de la respuesta o generar las fichas al compilar el sitio.
