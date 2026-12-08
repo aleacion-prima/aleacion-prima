@@ -118,9 +118,26 @@ class AreaController extends Controller
      */
     private function auditarEncargados(Area $area, array $antes, array $despues): void
     {
+        sort($antes);
+        sort($despues);
+
         if ($antes === $despues) {
             return;
         }
+
+        $instantanea = fn (array $ids): array => [
+            'codigo' => $area->codigo,
+            'nombre' => $area->nombre,
+            'activo' => $area->activo,
+            'obligatoria' => $area->obligatoria,
+            'encargados' => User::query()
+                ->whereIn('id', $ids)
+                ->orderBy('name')
+                ->pluck('name')
+                ->map(fn (mixed $nombre): string => (string) $nombre)
+                ->values()
+                ->all(),
+        ];
 
         Bitacora::auditar(
             AccionBitacora::Actualizar,
@@ -128,7 +145,7 @@ class AreaController extends Controller
             EntidadBitacora::Area,
             $area->id,
             auth()->user()?->name.' actualizó los encargados del área '.$area->nombre,
-            ['antes' => ['encargados' => $antes], 'despues' => ['encargados' => $despues]],
+            ['antes' => $instantanea($antes), 'despues' => $instantanea($despues)],
         );
     }
 }

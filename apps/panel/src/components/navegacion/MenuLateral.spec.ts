@@ -38,4 +38,9 @@ describe('MenuLateral', () => {
     expect(wrapper.text()).not.toContain('Notificaciones');
     expect(wrapper.findAll('.q-item')).toHaveLength(2);
   });
+
+  it('muestra Auditoría solo al administrador', () => {
+    expect(montar('administrador').text()).toContain('Auditoría');
+    expect(montar('encargado').text()).not.toContain('Auditoría');
+  });
 });
