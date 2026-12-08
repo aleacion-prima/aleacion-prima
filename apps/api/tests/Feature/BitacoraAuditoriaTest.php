@@ -21,6 +21,7 @@ use Laravel\Sanctum\Sanctum;
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
+use function Pest\Laravel\putJson;
 use function Pest\Laravel\seed;
 use function Pest\Laravel\travelTo;
 use function Pest\Laravel\withToken;
@@ -357,4 +358,194 @@ it('rechaza un rango con hasta anterior a desde', function () {
         ->assertJsonValidationErrors('hasta');
 
     getJson('/api/bitacora?desde=2026-11-03&hasta=2026-11-05')->assertOk();
+});
+
+it('no mezcla los eventos de lote en la bitácora general', function () {
+    $admin = auditoriaAdmin();
+    LectorBitacoraFake::con([
+        [
+            'user_id' => $admin->id, 'accion' => 'login', 'resultado' => 'exito', 'entidad' => 'usuario',
+            'descripcion' => 'Acceso correcto', 'datos' => [],
+            'ocurrido_en' => '2026-11-02 10:00', 'registrado_en' => '2026-11-02 10:00', 'captura_tardia' => false,
+        ],
+        [
+            'lote_id' => 1, 'tipo' => 'entrada_area', 'user_id' => $admin->id,
+            'descripcion' => 'Entrada a Desmolde: 46 piezas.', 'datos' => [],
+            'ocurrido_en' => '2026-11-02 11:00', 'registrado_en' => '2026-11-02 11:00', 'captura_tardia' => false,
+        ],
+    ]);
+    Sanctum::actingAs($admin, ['*']);
+
+    getJson('/api/bitacora')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.accion', 'login');
+});
+
+it('guarda el estado completo del registro antes y después al actualizar', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $insumo = Insumo::factory()->create(['codigo' => 'INS-001', 'nombre' => 'Chatarra']);
+    $fake = Bitacora::fake();
+
+    $insumo->update(['nombre' => 'Chatarra limpia']);
+
+    $evento = eventoDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Insumo);
+
+    expect($evento['datos']['antes']['codigo'])->toBe('INS-001')
+        ->and($evento['datos']['despues']['codigo'])->toBe('INS-001')
+        ->and($evento['datos']['antes']['nombre'])->toBe('Chatarra')
+        ->and($evento['datos']['despues']['nombre'])->toBe('Chatarra limpia');
+});
+
+it('marca el cambio de contraseña sin guardar su valor', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $usuario = User::factory()->create();
+    $fake = Bitacora::fake();
+
+    $usuario->forceFill(['password' => bcrypt('OtroPassword123')])->save();
+
+    $evento = eventoDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Usuario);
+
+    expect($evento['datos']['despues']['contrasena_cambiada'])->toBeTrue()
+        ->and($evento['datos']['antes'])->not->toHaveKey('contrasena_cambiada')
+        ->and(json_encode($evento, JSON_THROW_ON_ERROR))->not->toContain('OtroPassword123');
+});
+
+it('no audita la rotación del remember_token', function () {
+    $usuario = User::factory()->create();
+    $fake = Bitacora::fake();
+
+    $usuario->setRememberToken('otro-token');
+    $usuario->save();
+
+    expect($fake->registros)->toBe([]);
+});
+
+it('al editar un usuario audita el rol y las áreas con nombres', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $usuario = User::factory()->create(['name' => 'Beto Luna']);
+    $usuario->assignRole(Rol::Ventas);
+    $desmolde = Area::factory()->create(['nombre' => 'Desmolde']);
+    $fake = Bitacora::fake();
+
+    putJson("/api/usuarios/{$usuario->id}", [
+        'name' => $usuario->name,
+        'email' => $usuario->email,
+        'rol' => Rol::Encargado->value,
+        'area_ids' => [$desmolde->id],
+    ])->assertOk();
+
+    $evento = eventoDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Usuario);
+
+    expect($evento['datos']['antes']['rol'])->toBe('ventas')
+        ->and($evento['datos']['antes']['areas'])->toBe([])
+        ->and($evento['datos']['antes']['activo'])->toBeTrue()
+        ->and($evento['datos']['despues']['rol'])->toBe('encargado')
+        ->and($evento['datos']['despues']['areas'])->toBe(['Desmolde'])
+        ->and($evento['datos']['despues']['activo'])->toBeTrue();
+});
+
+it('al crear un usuario audita el rol y las áreas solo con el estado de después', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $desmolde = Area::factory()->create(['nombre' => 'Desmolde']);
+    $fake = Bitacora::fake();
+
+    postJson('/api/usuarios', [
+        'name' => 'Carla Soto',
+        'email' => 'carla@aleacionprima.mx',
+        'password' => 'Password123!',
+        'rol' => Rol::Encargado->value,
+        'area_ids' => [$desmolde->id],
+    ])->assertCreated();
+
+    $evento = eventoDe($fake->registros, AccionBitacora::Crear, EntidadBitacora::Usuario);
+
+    expect($evento['datos'])->not->toHaveKey('antes')
+        ->and($evento['datos']['despues']['name'])->toBe('Carla Soto')
+        ->and($evento['datos']['despues']['rol'])->toBe('encargado')
+        ->and($evento['datos']['despues']['areas'])->toBe(['Desmolde'])
+        ->and(eventosDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Usuario))->toBe([]);
+});
+
+it('al editar nombre y rol funde observer y controlador en un solo documento', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $usuario = User::factory()->create(['name' => 'Beto Luna']);
+    $usuario->assignRole(Rol::Ventas);
+    $fake = Bitacora::fake();
+
+    putJson("/api/usuarios/{$usuario->id}", [
+        'name' => 'Beto Nuevo',
+        'email' => $usuario->email,
+        'rol' => Rol::Administrador->value,
+    ])->assertOk();
+
+    $eventos = eventosDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Usuario);
+
+    expect($eventos)->toHaveCount(1)
+        ->and($eventos[0]['datos']['antes']['name'])->toBe('Beto Luna')
+        ->and($eventos[0]['datos']['antes']['rol'])->toBe('ventas')
+        ->and($eventos[0]['datos']['despues']['name'])->toBe('Beto Nuevo')
+        ->and($eventos[0]['datos']['despues']['rol'])->toBe('administrador');
+});
+
+it('no audita el rol ni las áreas de un usuario si no cambiaron', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $usuario = User::factory()->create();
+    $usuario->assignRole(Rol::Ventas);
+    $fake = Bitacora::fake();
+
+    putJson("/api/usuarios/{$usuario->id}", [
+        'name' => $usuario->name,
+        'email' => $usuario->email,
+        'rol' => Rol::Ventas->value,
+    ])->assertOk();
+
+    expect(eventosDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Usuario))->toBe([]);
+});
+
+it('al cambiar los encargados de un área audita sus nombres', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $area = Area::factory()->create(['codigo' => 'FUS', 'nombre' => 'Fusión']);
+    $ana = User::factory()->create(['name' => 'Ana Ruiz']);
+    $beto = User::factory()->create(['name' => 'Beto Luna']);
+    $ana->assignRole(Rol::Encargado);
+    $beto->assignRole(Rol::Encargado);
+    $area->encargados()->sync([$ana->id]);
+    $fake = Bitacora::fake();
+
+    // Mismos valores que ya tiene el área, para que solo cambien los encargados.
+    $carga = $area->refresh()->only([
+        'codigo', 'nombre', 'descripcion', 'tarifa_mano_obra_hora',
+        'costo_maquina_hora', 'obligatoria', 'orden_catalogo', 'activo',
+    ]) + ['encargados' => [$ana->id, $beto->id]];
+
+    putJson("/api/areas/{$area->id}", $carga)->assertOk();
+
+    $evento = eventoDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Area);
+
+    expect($evento['datos']['antes']['encargados'])->toBe(['Ana Ruiz'])
+        ->and($evento['datos']['despues']['encargados'])->toBe(['Ana Ruiz', 'Beto Luna'])
+        ->and($evento['datos']['despues']['codigo'])->toBe('FUS')
+        ->and($evento['datos']['despues']['nombre'])->toBe('Fusión');
+});
+
+it('no audita los encargados de un área si solo cambia el orden', function () {
+    Sanctum::actingAs(auditoriaAdmin(), ['*']);
+    $area = Area::factory()->create();
+    $ana = User::factory()->create();
+    $beto = User::factory()->create();
+    $ana->assignRole(Rol::Encargado);
+    $beto->assignRole(Rol::Encargado);
+    $area->encargados()->sync([$ana->id, $beto->id]);
+    $fake = Bitacora::fake();
+
+    $carga = $area->refresh()->only([
+        'codigo', 'nombre', 'descripcion', 'tarifa_mano_obra_hora',
+        'costo_maquina_hora', 'obligatoria', 'orden_catalogo', 'activo',
+    ]) + ['encargados' => [$beto->id, $ana->id]];
+
+    putJson("/api/areas/{$area->id}", $carga)->assertOk();
+
+    expect(eventosDe($fake->registros, AccionBitacora::Actualizar, EntidadBitacora::Area))->toBe([]);
 });

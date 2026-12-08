@@ -316,6 +316,22 @@ it('avisa en vivo al usuario cuando el administrador lo edita', function () {
     Event::assertDispatched(UsuarioActualizado::class, fn (UsuarioActualizado $evento) => $evento->id === $usuario->id);
 });
 
+it('avisa en vivo al usuario aunque solo cambie su rol', function () {
+    Event::fake([UsuarioActualizado::class]);
+    Sanctum::actingAs(administrador(), ['*']);
+    $usuario = User::factory()->create();
+    $usuario->assignRole(Rol::Encargado);
+    $usuario->areas()->sync([area()->id]);
+
+    putJson("/api/usuarios/{$usuario->id}", [
+        'name' => $usuario->name,
+        'email' => $usuario->email,
+        'rol' => Rol::Ventas->value,
+    ])->assertOk();
+
+    Event::assertDispatched(UsuarioActualizado::class, fn (UsuarioActualizado $evento) => $evento->id === $usuario->id);
+});
+
 it('avisa en vivo al usuario cuando lo dan de baja', function () {
     Event::fake([UsuarioActualizado::class]);
     Sanctum::actingAs(administrador(), ['*']);

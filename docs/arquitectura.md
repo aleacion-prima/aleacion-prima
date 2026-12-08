@@ -127,6 +127,12 @@ flowchart LR
 
 En producción `LOG_LEVEL` es `info`, así que no se guardan los mensajes de depuración. Caddy oculta por defecto las cabeceras `Cookie` y `Authorization` en el log de accesos.
 
+Evidencia en producción del 7 de diciembre de 2026:
+
+- [Monitoreo de disponibilidad](./pruebas/evidencias/monitoreo-disponibilidad.png): el sitio, el panel y `api/up` responden 200, cada uno con su tiempo de respuesta.
+- [Log de accesos de Caddy](./pruebas/evidencias/log-accesos-caddy.png): cada petición con IP, ruta, código, duración y las cabeceras de seguridad.
+- [Log de la API](./pruebas/evidencias/log-errores-laravel.png): la configuración `daily,stderr` activa y una línea escrita en `laravel-2026-12-08.log` dentro del volumen.
+
 ## Repositorio
 
 ```
