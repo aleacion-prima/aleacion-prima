@@ -83,9 +83,9 @@ La regla de `main` en GitHub exige la aprobación y los tres checks (Frontend, A
 
 ### De la entrega
 
-1. Todos los casos de [casos-de-prueba.md](./casos-de-prueba.md) en estado "Pasó".
+1. Todos los casos de [casos-de-prueba.md](./casos-de-prueba.md) en estado "Pasó". Al 8 de diciembre de 2026 todos pasan salvo CP-42, que depende de D-22.
 2. Ningún defecto de severidad alta o crítica abierto en [registro-de-defectos.md](./registro-de-defectos.md).
-3. Sitio público con 90 o más en Lighthouse móvil (RNF-10).
+3. Sitio público con 90 o más en Lighthouse móvil (RNF-10). Al 8 de diciembre de 2026 lo cumplen el inicio y el catálogo, la ficha del producto no (D-22).
 
 ### De suspensión
 

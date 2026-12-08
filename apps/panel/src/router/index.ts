@@ -5,6 +5,7 @@ import {
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
+import { marcarCargaCorrecta, recargarTrasDespliegue } from '@/services/despliegue';
 import { useSesionStore } from '@/stores/sesion';
 
 import routes from './routes';
@@ -21,6 +22,11 @@ export default defineRouter(({ store }) => {
     routes,
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   });
+
+  window.addEventListener('vite:preloadError', (evento) => {
+    if (recargarTrasDespliegue()) evento.preventDefault();
+  });
+  Router.afterEach(() => marcarCargaCorrecta());
 
   Router.beforeEach(async (to) => {
     const sesion = useSesionStore(store);
