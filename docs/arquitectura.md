@@ -115,6 +115,18 @@ flowchart LR
 - Rollback: cambiar `TAG` en el `.env` del servidor y `docker compose up -d`.
 - Deploy manual: en **Actions → Deploy → Run workflow** (rama `main`) se vuelve a desplegar sin mergear nada, útil tras cambiar una variable o un secret (p. ej. el dominio). El deploy automático al terminar el CI sigue igual.
 
+## Logs y monitoreo
+
+| Qué                                                         | Dónde                                                                                                            | Cómo verlo en el servidor (`cd /opt/aleacion-prima`)                                                                        |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Errores de la API                                           | Laravel escribe `storage/logs/laravel-AAAA-MM-DD.log` en el volumen `api_logs` (14 días) y en la salida estándar | `docker compose -f compose.prod.yaml logs --tail=100 api` o `... exec api tail -n 100 storage/logs/laravel-$(date +%F).log` |
+| Accesos (cada petición con IP, ruta, código y tiempo)       | Caddy escribe `/data/access.log` en JSON en el volumen `caddy_data`, rota a los 10 MiB y guarda 5                | `docker compose -f compose.prod.yaml exec caddy tail -n 20 /data/access.log`                                                |
+| Inicios de sesión y cambios a usuarios, catálogos y módulos | Bitácora general en MongoDB (RF-54)                                                                              | `GET /api/bitacora` con sesión de administrador, con filtros por acción, usuario y fechas                                   |
+| Disponibilidad                                              | `monitoreo.yml` revisa cada 30 minutos el sitio, el panel y `api/up`                                             | En GitHub, Actions → Monitoreo. Si algo no responde 200, el run falla y GitHub avisa por correo                             |
+| CPU, memoria, disco y red de la VM                          | Métricas de Azure                                                                                                | En el portal de Azure, la VM → Supervisión                                                                                  |
+
+En producción `LOG_LEVEL` es `info`, así que no se guardan los mensajes de depuración. Caddy oculta por defecto las cabeceras `Cookie` y `Authorization` en el log de accesos.
+
 ## Repositorio
 
 ```

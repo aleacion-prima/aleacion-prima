@@ -6,8 +6,13 @@ x-api: &api
   image: ghcr.io/${GHCR_OWNER}/aleacion-prima-api:${TAG:-latest}
   restart: unless-stopped
   env_file: ./api.env
+  environment:
+    LOG_CHANNEL: stack
+    LOG_STACK: daily,stderr
+    LOG_LEVEL: info
   volumes:
     - api_storage:/app/storage/app
+    - api_logs:/app/storage/logs
 
 services:
   caddy:
@@ -45,3 +50,4 @@ volumes:
   caddy_data:
   caddy_config:
   api_storage:
+  api_logs:
