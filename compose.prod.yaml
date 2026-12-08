@@ -46,8 +46,49 @@ services:
     <<: *api
     command: php artisan queue:work --tries=3 --max-time=3600 --sleep=1
 
+  respaldo-postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    env_file: ./api.env
+    volumes:
+      - respaldos:/respaldos
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        while true; do
+          archivo=/respaldos/postgres-$$(date +%F).dump
+          if PGPASSWORD="$$DB_PASSWORD" PGSSLMODE="$${DB_SSLMODE:-prefer}" pg_dump -h "$$DB_HOST" -p "$$DB_PORT" -U "$$DB_USERNAME" -Fc -f "$$archivo.tmp" "$$DB_DATABASE"; then
+            mv "$$archivo.tmp" "$$archivo"
+            ls -1t /respaldos/postgres-*.dump | tail -n +8 | xargs -r rm
+          else
+            rm -f "$$archivo.tmp"
+          fi
+          sleep 86400
+        done
+
+  respaldo-mongo:
+    image: mongo:7
+    restart: unless-stopped
+    env_file: ./api.env
+    volumes:
+      - respaldos:/respaldos
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        while true; do
+          archivo=/respaldos/mongo-$$(date +%F).archive.gz
+          if mongodump --uri="$$MONGODB_URI" --db="$$MONGODB_DATABASE" --gzip --archive="$$archivo.tmp"; then
+            mv "$$archivo.tmp" "$$archivo"
+            ls -1t /respaldos/mongo-*.archive.gz | tail -n +8 | xargs -r rm
+          else
+            rm -f "$$archivo.tmp"
+          fi
+          sleep 86400
+        done
+
 volumes:
   caddy_data:
   caddy_config:
   api_storage:
   api_logs:
+  respaldos:

@@ -509,6 +509,30 @@ Para ver los datos:
 
 > ⚠️ **Nunca corras migraciones ni seeders contra Neon o Atlas** desde tu máquina. Las credenciales de integración se comparten por un canal privado, nunca en el repo.
 
+#### Respaldos de producción
+
+En el servidor, los servicios `respaldo-postgres` y `respaldo-mongo` de `compose.prod.yaml` respaldan Neon y Atlas una vez al día, y también cada vez que se reinician con un despliegue. Toman las credenciales del `api.env` del servidor. Los archivos quedan en el volumen `respaldos` como `postgres-AAAA-MM-DD.dump` y `mongo-AAAA-MM-DD.archive.gz`, y se conservan los últimos 7 de cada uno. No salen del servidor porque el repositorio es público.
+
+Para ver los respaldos en el servidor:
+
+```bash
+cd /opt/aleacion-prima
+docker compose -f compose.prod.yaml exec respaldo-postgres ls -l /respaldos
+```
+
+Para restaurar uno en tu BD local, cópialo del servidor con `scp` y cárgalo en una base aparte, para no pisar la tuya:
+
+```bash
+docker compose cp postgres-AAAA-MM-DD.dump postgres:/tmp/
+docker compose exec postgres createdb -U aleacion respaldo
+docker compose exec postgres pg_restore -U aleacion -d respaldo --no-owner /tmp/postgres-AAAA-MM-DD.dump
+
+docker compose cp mongo-AAAA-MM-DD.archive.gz mongo:/tmp/
+docker compose exec mongo mongorestore --gzip --archive=/tmp/mongo-AAAA-MM-DD.archive.gz --nsFrom='aleacion_prima.*' --nsTo='respaldo.*'
+```
+
+Restaurar en producción es lo mismo pero contra Neon y Atlas, y solo lo hace quien administra el servidor.
+
 ### 8. Git, commits y Pull Requests
 
 Las ramas, los commits, los Pull Requests y los hooks están en [Definición y diseño del flujo de trabajo](#definición-y-diseño-del-flujo-de-trabajo).

@@ -9,20 +9,20 @@
 
 ### Planeado y terminado
 
-| Tarea                                          | Issue | PR     | Puntos | Responsable | Terminada  |
-| ---------------------------------------------- | ----- | ------ | ------ | ----------- | ---------- |
-| T-57 Página de inicio del sitio                | #126  | #144   | 3      | Cesar       | 2026-11-22 |
-| T-58 Rendimiento del sitio en Lighthouse       | #127  | #155   | 2      | Cesar       | 2026-12-05 |
-| T-59 Registrar eventos de auditoría            | #128  | #157   | 5      | Julio       | 2026-11-28 |
-| T-60 Pantalla de auditoría                     | #129  | #181   | 3      | Paloma      | 2026-12-07 |
-| T-61 Validaciones pendientes de imprevistos    | #130  | #168   | 1      | Paloma      | 2026-11-29 |
-| T-62 Notificación de imprevistos               | #131  | #158   | 1      | Julio       | 2026-11-28 |
-| T-63 Respaldo diario de las bases              | #132  | Sin PR | 3      | Paloma      | Abierta    |
-| T-64 Pruebas de extremo a extremo en el CI     | #133  | #156   | 3      | Cesar       | 2026-12-05 |
-| T-65 Despliegue final                          | #134  | Sin PR | 3      | Cesar       | Abierta    |
-| T-66 Los tests nunca tocan Mongo               | #135  | #154   | 1      | Cesar       | 2026-12-05 |
-| T-67 Documentación final, actas y presentación | #136  | Sin PR | 3      | Humberto    | Abierta    |
-| T-68 Notificar cuando un lote pasa a rojo      | #137  | #167   | 2      | Julio       | 2026-12-05 |
+| Tarea                                          | Issue | PR     | Puntos | Responsable | Terminada          |
+| ---------------------------------------------- | ----- | ------ | ------ | ----------- | ------------------ |
+| T-57 Página de inicio del sitio                | #126  | #144   | 3      | Cesar       | 2026-11-22         |
+| T-58 Rendimiento del sitio en Lighthouse       | #127  | #155   | 2      | Cesar       | 2026-12-05         |
+| T-59 Registrar eventos de auditoría            | #128  | #157   | 5      | Julio       | 2026-11-28         |
+| T-60 Pantalla de auditoría                     | #129  | #181   | 3      | Paloma      | 2026-12-07         |
+| T-61 Validaciones pendientes de imprevistos    | #130  | #168   | 1      | Paloma      | 2026-11-29         |
+| T-62 Notificación de imprevistos               | #131  | #158   | 1      | Julio       | 2026-11-28         |
+| T-63 Respaldo diario de las bases              | #132  | #182   | 3      | Cesar       | Después del cierre |
+| T-64 Pruebas de extremo a extremo en el CI     | #133  | #156   | 3      | Cesar       | 2026-12-05         |
+| T-65 Despliegue final                          | #134  | Sin PR | 3      | Cesar       | Abierta            |
+| T-66 Los tests nunca tocan Mongo               | #135  | #154   | 1      | Cesar       | 2026-12-05         |
+| T-67 Documentación final, actas y presentación | #136  | Sin PR | 3      | Humberto    | Abierta            |
+| T-68 Notificar cuando un lote pasa a rojo      | #137  | #167   | 2      | Julio       | 2026-12-05         |
 
 Las 12 tareas se crearon el 21 de noviembre. T-57 se cerró el 22, un día antes de que empezara la iteración, y T-60 se cerró el 7 de diciembre, un día después del cierre.
 
@@ -118,7 +118,7 @@ Los tres defectos sin número de issue se encontraron al revisar el PR y se corr
 | --------------------------------------------------------- | ------------ | ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | La carga de trabajo se concentra en una persona al final  | Alta         | Alto    | Repartir las tareas nuevas entre todo el equipo y revisar los puntos de cada persona en cada reunión        | Ocurrió: Cesar tuvo 24 de 31 issues y 49 de 67 puntos                                            |
 | La integración se concentra al final del sprint           | Alta         | Alto    | Fecha límite de PRs dos días antes del cierre y merge en cuanto el PR esté aprobado                         | Ocurrió: 11 PRs se fusionaron el 5 de diciembre y ninguno del 30 de noviembre al 4 de diciembre  |
-| Tareas planeadas sin terminar al cierre                   | Media        | Alto    | Revisar el avance a mitad del sprint y bajar alcance a tiempo con el Product Owner                          | Ocurrió: T-63, T-65 y T-67 siguen abiertas, T-60 y T-76 se cerraron el 7 de diciembre            |
+| Tareas planeadas sin terminar al cierre                   | Media        | Alto    | Revisar el avance a mitad del sprint y bajar alcance a tiempo con el Product Owner                          | Ocurrió: T-63, T-65 y T-67 quedaron abiertas al cierre. T-60, T-63 y T-76 se cerraron después    |
 | Una dependencia vulnerable entra sin que el CI la detecte | Media        | Alto    | `composer audit` y `pnpm audit` en el CI y revisión de seguridad antes de la entrega                        | Ocurrió: 18 avisos en Laravel, otros en Symfony y 26 en el frontend, corregidos con #173         |
 | Las pruebas E2E son inestables en el CI                   | Media        | Medio   | Esperar cada pantalla antes de interactuar, limpiar el estado entre pasos y correrlas en local antes del PR | Ocurrió: #156 y #177 necesitaron cambios extra para pasar en el CI                               |
 | PRs abiertos mucho tiempo                                 | Media        | Medio   | Revisar el mismo día o al siguiente y reasignar la revisión si pasan dos días                               | Ocurrió: #154, #155 y #156 estuvieron abiertos del 24 de noviembre al 5 de diciembre             |
