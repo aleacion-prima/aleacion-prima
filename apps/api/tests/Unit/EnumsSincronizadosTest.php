@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Enums\AccionBitacora;
 use App\Enums\CategoriaInsumo;
+use App\Enums\EntidadBitacora;
 use App\Enums\EstadoLote;
 use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
+use App\Enums\ResultadoBitacora;
 use App\Enums\Rol;
 use App\Enums\Semaforo;
 use App\Enums\TipoEventoBitacora;
@@ -25,6 +28,9 @@ $pares = [
     'ESTADOS_PAGO' => ['ESTADOS_PAGO', EstadoPago::class],
     'TIPOS_IMPREVISTO' => ['TIPOS_IMPREVISTO', TipoImprevisto::class],
     'TIPOS_EVENTO_BITACORA' => ['TIPOS_EVENTO_BITACORA', TipoEventoBitacora::class],
+    'ACCIONES_BITACORA' => ['ACCIONES_BITACORA', AccionBitacora::class],
+    'RESULTADOS_BITACORA' => ['RESULTADOS_BITACORA', ResultadoBitacora::class],
+    'ENTIDADES_BITACORA' => ['ENTIDADES_BITACORA', EntidadBitacora::class],
 ];
 
 /**

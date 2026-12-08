@@ -34,10 +34,17 @@ trait RegistraAuditoria
     public function updated(Model $modelo): void
     {
         $cambios = $modelo->getChanges();
-        unset($cambios['updated_at']);
+        unset($cambios['updated_at'], $cambios['remember_token']);
 
         if ($cambios === []) {
             return;
+        }
+
+        $original = $modelo->getOriginal();
+        $despues = array_merge($original, $cambios);
+
+        if (array_key_exists('password', $cambios)) {
+            $despues['contrasena_cambiada'] = true;
         }
 
         Bitacora::auditar(
@@ -47,8 +54,8 @@ trait RegistraAuditoria
             (int) $modelo->getKey(),
             $this->actor().' actualizó el '.$this->entidad()->value.' '.$this->nombre($modelo),
             [
-                'antes' => array_intersect_key($modelo->getOriginal(), $cambios),
-                'despues' => $cambios,
+                'antes' => $original,
+                'despues' => $despues,
             ],
         );
     }

@@ -426,3 +426,47 @@ export interface CostoLote {
   total: string;
   por_pieza: string | null;
 }
+
+// Auditoría
+export const ACCIONES_BITACORA = [
+  'crear',
+  'actualizar',
+  'eliminar',
+  'login',
+  'logout',
+  'cerrar_sesiones',
+  'cambiar_modulo',
+] as const;
+export type AccionBitacora = (typeof ACCIONES_BITACORA)[number];
+
+export const RESULTADOS_BITACORA = ['exito', 'error'] as const;
+export type ResultadoBitacora = (typeof RESULTADOS_BITACORA)[number];
+
+export const ENTIDADES_BITACORA = ['usuario', 'producto', 'insumo', 'area', 'modulo'] as const;
+export type EntidadBitacora = (typeof ENTIDADES_BITACORA)[number];
+
+export interface EventoAuditoria {
+  id: string;
+  accion: AccionBitacora;
+  resultado: ResultadoBitacora;
+  entidad: EntidadBitacora;
+  entidad_id: number | null;
+  descripcion: string;
+  usuario: { id: number; nombre: string } | null;
+  datos: Record<string, unknown>;
+  fecha: string;
+}
+
+export interface MetaPaginacion {
+  current_page: number;
+  from: number | null;
+  last_page: number;
+  per_page: number;
+  to: number | null;
+  total: number;
+}
+
+export interface RespuestaPaginada<T> {
+  data: T[];
+  meta: MetaPaginacion;
+}
