@@ -533,6 +533,8 @@ docker compose exec mongo mongorestore --gzip --archive=/tmp/mongo-AAAA-MM-DD.ar
 
 Restaurar en producción es lo mismo pero contra Neon y Atlas, y solo lo hace quien administra el servidor.
 
+Evidencia del primer respaldo en producción, el 8 de diciembre de 2026: [respaldos-produccion.png](docs/pruebas/evidencias/respaldos-produccion.png).
+
 ### 8. Git, commits y Pull Requests
 
 Las ramas, los commits, los Pull Requests y los hooks están en [Definición y diseño del flujo de trabajo](#definición-y-diseño-del-flujo-de-trabajo).
