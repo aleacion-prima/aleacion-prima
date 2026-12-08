@@ -22,7 +22,7 @@ Qué puede hacer cada rol:
 
 | Rol               | Puede                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------- |
-| Administrador     | Todo: tablero, lotes, inventario, catálogos, usuarios y notificaciones                    |
+| Administrador     | Todo: tablero, lotes, inventario, catálogos, usuarios, notificaciones y auditoría         |
 | Ventas            | Consultar lotes e inventario, administrar productos y publicarlos en el sitio             |
 | Encargado de área | Capturar entradas, salidas e imprevistos solo en sus áreas, consultar lotes y usar la app |
 
@@ -174,7 +174,19 @@ Un usuario se puede desactivar o dar de baja. Dar de baja no borra su historial,
 
 La campana de la barra superior muestra los avisos nuevos: imprevistos, insumos en stock mínimo, lotes por confirmar y lotes que pasan a rojo. En la página de Notificaciones se pueden filtrar por tipo y marcar como leídas. Al dar clic en un aviso te lleva al lote o al insumo.
 
-## 9. Mi cuenta
+## 9. Auditoría (administrador)
+
+![Auditoría](img/27-auditoria.png)
+
+En Auditoría está el registro de quién hizo qué y cuándo: los inicios y cierres de sesión, los intentos fallidos y cada vez que alguien crea, cambia o da de baja un usuario, producto, insumo o área. Los movimientos de los lotes no salen aquí, están en la pestaña Historial y bitácora de cada lote.
+
+Se puede filtrar por acción, resultado, usuario y rango de fechas, y ocultar los inicios de sesión para ver solo los cambios.
+
+![Detalle de un cambio](img/28-auditoria-detalle.png)
+
+Al abrir un cambio se ven los datos de antes y de después, con lo que cambió en naranja. Las contraseñas nunca se muestran, solo se indica que se actualizaron.
+
+## 10. Mi cuenta
 
 ![Mi cuenta](img/17-mi-cuenta.png)
 
@@ -184,13 +196,13 @@ Cualquier usuario puede:
 - Activar o desactivar la verificación en dos pasos. El administrador no la puede desactivar.
 - Ver las sesiones abiertas en el panel y en la app, y cerrar las que no reconozca.
 
-## 10. Ventas
+## 11. Ventas
 
 ![Inicio de ventas](img/19-inicio-ventas.png)
 
-Ventas entra directo a Lotes. En el menú tiene Lotes, el inventario de insumos y de producto terminado, y el catálogo de Productos, donde publica u oculta cada pieza en el sitio. No ve el tablero, los usuarios, las áreas ni las notificaciones.
+Ventas entra directo a Lotes. En el menú tiene Lotes, el inventario de insumos y de producto terminado, y el catálogo de Productos, donde publica u oculta cada pieza en el sitio. No ve el tablero, los usuarios, las áreas, las notificaciones ni la auditoría.
 
-## 11. App Android (encargado y administrador)
+## 12. App Android (encargado y administrador)
 
 La app es de solo lectura: sirve para consultar un lote escaneando su etiqueta, no para capturar.
 
@@ -213,7 +225,7 @@ La app es de solo lectura: sirve para consultar un lote escaneando su etiqueta, 
 
 La sesión de la app dura 30 días. Después pide entrar otra vez. El icono de la esquina superior cierra la sesión.
 
-## 12. Sitio público
+## 13. Sitio público
 
 ### Inicio
 
