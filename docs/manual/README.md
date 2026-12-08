@@ -22,7 +22,7 @@ Qué puede hacer cada rol:
 
 | Rol               | Puede                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------- |
-| Administrador     | Todo: tablero, lotes, inventario, catálogos, usuarios, notificaciones y bitácora          |
+| Administrador     | Todo: tablero, lotes, inventario, catálogos, usuarios y notificaciones                    |
 | Ventas            | Consultar lotes e inventario, administrar productos y publicarlos en el sitio             |
 | Encargado de área | Capturar entradas, salidas e imprevistos solo en sus áreas, consultar lotes y usar la app |
 

@@ -12,6 +12,13 @@
 		Content-Security-Policy "frame-ancestors 'none'"
 		-Server
     }
+	log {
+		output file /data/access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
 }
 
 # Web pública

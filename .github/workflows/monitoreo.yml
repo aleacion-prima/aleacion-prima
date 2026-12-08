@@ -1,0 +1,27 @@
+name: Monitoreo
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  disponibilidad:
+    name: Disponibilidad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar el sitio, el panel y la API
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: |
+          falla=0
+          echo '| Servicio | Código | Tiempo |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | --- | --- |' >> "$GITHUB_STEP_SUMMARY"
+          for url in "https://$DOMAIN" "https://panel.$DOMAIN" "https://api.$DOMAIN/up"; do
+            resultado=$(curl -s -o /dev/null -m 15 -w '%{http_code} %{time_total}' "$url" || echo '000 0')
+            codigo=${resultado% *}
+            tiempo=${resultado#* }
+            echo "| $url | $codigo | ${tiempo}s |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$codigo" = 200 ] || { echo "::error::$url respondió $codigo"; falla=1; }
+          done
+          exit $falla
