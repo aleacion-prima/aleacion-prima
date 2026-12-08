@@ -2,8 +2,6 @@
 
 namespace App\Events;
 
-use App\Http\Resources\UsuarioResource;
-use App\Models\User;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -14,20 +12,7 @@ class UsuarioActualizado implements ShouldBroadcastNow, ShouldDispatchAfterCommi
 {
     use Dispatchable, InteractsWithSockets;
 
-    public int $id;
-
-    public ?User $usuario = null;
-
-    public function __construct(User|int $usuario)
-    {
-        if ($usuario instanceof User) {
-            $this->usuario = $usuario;
-            $this->id = (int) $usuario->id;
-        } else {
-            $this->id = $usuario;
-            $this->usuario = User::query()->find($usuario);
-        }
-    }
+    public function __construct(public int $id) {}
 
     public function broadcastOn(): PrivateChannel
     {
@@ -40,19 +25,10 @@ class UsuarioActualizado implements ShouldBroadcastNow, ShouldDispatchAfterCommi
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, int>
      */
     public function broadcastWith(): array
     {
-        if (! $this->usuario) {
-            return ['id' => $this->id];
-        }
-
-        $this->usuario->load('roles', 'areas');
-
-        return [
-            'id' => $this->id,
-            'usuario' => new UsuarioResource($this->usuario),
-        ];
+        return ['id' => $this->id];
     }
 }

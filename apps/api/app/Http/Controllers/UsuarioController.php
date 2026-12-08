@@ -7,6 +7,7 @@ use App\Enums\AccionBitacora;
 use App\Enums\EntidadBitacora;
 use App\Enums\ResultadoBitacora;
 use App\Enums\Rol;
+use App\Events\UsuarioActualizado;
 use App\Http\Requests\GuardarUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\User;
@@ -85,6 +86,7 @@ class UsuarioController extends Controller
             $areas = $this->idsDeAreas($datos);
             $usuario->areas()->sync($areas);
             $this->auditarAccesos($usuario, $antes);
+            UsuarioActualizado::dispatch($usuario->id);
 
             return (new UsuarioResource($usuario->load('areas', 'roles')))->response();
         });
@@ -114,6 +116,7 @@ class UsuarioController extends Controller
                 'email' => "baja.{$usuario->id}@".self::DOMINIO_BAJA,
             ])->save();
             $usuario->tokens()->delete();
+            UsuarioActualizado::dispatch($usuario->id);
         });
 
         return response()->noContent();
