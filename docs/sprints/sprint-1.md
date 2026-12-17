@@ -61,7 +61,7 @@ El trabajo dejó en `main` la base de autenticación y permisos, los catálogos 
 
 1. **Integrar por tarea, no al final.** Ningún PR abierto más de tres días; si una tarea no cabe, se parte en dos. El tablero se revisa a diario y los PRs se fusionan en cuanto están aprobados.
 2. **Actualizar la rama antes de pedir revisión.** `git merge origin/main` (o `git rebase origin/main`) en la rama propia antes de marcar el PR como listo.
-3. **Resolver conflictos de rutas con la guía y con la otra persona.** Nunca se elige un lado a ciegas; se integran ambas rutas y se comprueba con `php artisan route:list` o `pnpm typecheck`. La guía está en el [README](../../README.md#resolver-conflictos).
+3. **Resolver conflictos de rutas con la guía y con la otra persona.** Nunca se elige un lado a ciegas; se integran ambas rutas y se comprueba con `php artisan route:list` o `pnpm typecheck`. La guía está en el [guía de instalación](../entrega-escolar.md#resolver-conflictos).
 4. **Escribir `Closes #N` exacto y verificarlo.** Sin backticks, sin espacios y en la descripción del PR; al abrirlo, GitHub debe mostrar el issue vinculado.
 5. **Vincular el PR en el tablero al abrirlo.** Así el sprint se puede reconstruir sin buscar en el historial de Git.
 6. **Onboarding el día 1.** Invitación a la organización, llave SSH, `ssh -T git@github.com` y `pnpm install` (que activa los hooks) antes de asignar tareas que requieran push.

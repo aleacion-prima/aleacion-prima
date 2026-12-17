@@ -1,6 +1,6 @@
 # Documentación
 
-Qué hay en esta carpeta y cuándo leer cada cosa. Para instalar y trabajar día a día, el [README](../README.md) de la raíz; para las reglas de los asistentes de IA, [AGENTS.md](../AGENTS.md).
+Qué hay en esta carpeta y cuándo leer cada cosa. Para instalar y trabajar día a día, la [guía de instalación](./entrega-escolar.md#guía-de-instalación-y-trabajo-diario); para las reglas de los asistentes de IA, [AGENTS.md](../AGENTS.md).
 
 | Archivo                                                              | Qué contiene                                                                                                                                                           | Léelo cuando…                                                               |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Qué hay en esta carpeta y cuándo leer cada cosa. Para instalar y trabajar día
 
 ## Diagramas
 
-Fuentes en PlantUML; se exportan a SVG en [`diagramas/img/`](./diagramas/img/) con `pnpm diagramas` (PlantUML en Docker), y esos SVG son los que muestra el README de la raíz.
+Fuentes en PlantUML; se exportan a SVG en [`diagramas/img/`](./diagramas/img/) con `pnpm diagramas` (PlantUML en Docker), y esos SVG son los que muestra la [entrega escolar](./entrega-escolar.md).
 
 - [arquitectura.puml](./diagramas/arquitectura.puml)
 - [mapa-navegacion.puml](./diagramas/mapa-navegacion.puml)
@@ -51,6 +51,6 @@ Fuentes en PlantUML; se exportan a SVG en [`diagramas/img/`](./diagramas/img/) c
 
 - **Estos documentos describen lo decidido, no lo deseado.** Lo que todavía se discute se marca como _propuesta_ o _pendiente_; cuando el equipo lo resuelve, se actualiza el archivo y, si es una decisión difícil de revertir, se escribe un ADR.
 - Cambios de documentación van en su propio commit (`docs: ...`) o junto con el código que los motiva, pero siempre en el mismo PR.
-- Diagramas en Mermaid dentro del markdown (GitHub los renderiza). Los que también van en el anteproyecto o en el README de la raíz se mantienen en PlantUML en `diagramas/` y se exportan a SVG en `diagramas/img/`, para que queden idénticos en todos lados.
+- Diagramas en Mermaid dentro del markdown (GitHub los renderiza). Los que también van en el anteproyecto o en la entrega escolar se mantienen en PlantUML en `diagramas/` y se exportan a SVG en `diagramas/img/`, para que queden idénticos en todos lados.
 - Sin fechas en los ADR: el número da el orden y `git log` la fecha.
-- El anteproyecto se entregó en Google Docs y se enlaza desde el README de la raíz (Unidad 1); su parte técnica vive aquí en Markdown y es la que se mantiene conforme avanza el desarrollo. Si el anteproyecto y un archivo de esta carpeta se contradicen, manda esta carpeta y se anota la diferencia.
+- El anteproyecto se entregó en Google Docs y se enlaza desde la [entrega escolar](./entrega-escolar.md#unidad-1-anteproyecto); su parte técnica vive aquí en Markdown y es la que se mantiene conforme avanza el desarrollo. Si el anteproyecto y un archivo de esta carpeta se contradicen, manda esta carpeta y se anota la diferencia.

@@ -147,4 +147,4 @@ infra/          Dockerfiles y Caddyfile
 docs/           Esta carpeta
 ```
 
-Los detalles de instalación están en el [README](../README.md); las reglas para asistentes de IA, en [AGENTS.md](../AGENTS.md).
+Los detalles de instalación están en la [guía de instalación](./entrega-escolar.md#guía-de-instalación-y-trabajo-diario); las reglas para asistentes de IA, en [AGENTS.md](../AGENTS.md).
